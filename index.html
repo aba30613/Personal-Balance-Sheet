@@ -1,0 +1,3665 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>個人資產統計表（Google Sheets 同步 + 圓餅圖 + 里程碑 + 收支管理 + AI標的擴充 v19）</title>
+  <style>
+    :root {
+      --bg: #f3f6f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #1e3a5f;
+      --stock: #2563eb;
+      --stock-bg: #eff6ff;
+      --cash: #0d9488;
+      --cash-bg: #f0fdfa;
+      --savings: #d97706;
+      --savings-bg: #fffbeb;
+      --gain: #dc2626;
+      --gain-bg: #fef2f2;
+      --loss: #16a34a;
+      --loss-bg: #f0fdf4;
+      --radius: 14px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --stock: #60a5fa;
+      --stock-bg: rgba(37, 99, 235, 0.16);
+      --cash: #2dd4bf;
+      --cash-bg: rgba(13, 148, 136, 0.16);
+      --savings: #fbbf24;
+      --savings-bg: rgba(217, 119, 6, 0.16);
+      --gain: #f87171;
+      --gain-bg: rgba(220, 38, 38, 0.18);
+      --loss: #4ade80;
+      --loss-bg: rgba(22, 163, 74, 0.18);
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="dark"] button:hover {
+      background: #334155;
+      border-color: #475569;
+    }
+
+    [data-theme="dark"] button.primary {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+    }
+
+    [data-theme="dark"] button.primary:hover {
+      background: #1d4ed8;
+    }
+
+    [data-theme="dark"] button.danger {
+      background: rgba(225, 29, 72, 0.18);
+      border-color: #9f1239;
+      color: #fda4af;
+    }
+
+    [data-theme="dark"] input[type="text"],
+    [data-theme="dark"] input[type="number"],
+    [data-theme="dark"] input[type="date"],
+    [data-theme="dark"] select {
+      background: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+
+    [data-theme="dark"] th {
+      background: #0f172a;
+      color: #94a3b8;
+    }
+
+    [data-theme="dark"] tfoot td {
+      background: #0f172a;
+    }
+
+    [data-theme="dark"] .add-row-bar {
+      background: #1e293b;
+    }
+
+    [data-theme="dark"] .summary-card.total {
+      background: #1e3a8a;
+      border-color: #1d4ed8;
+    }
+
+    [data-theme="dark"] .help-box {
+      background: #1e293b;
+      border-color: #334155;
+    }
+
+    [data-theme="dark"] .section-header.income {
+      background: rgba(13, 148, 136, 0.16);
+    }
+
+    [data-theme="dark"] .section-header.expense {
+      background: rgba(225, 29, 72, 0.16);
+    }
+
+    [data-theme="dark"] .cf-card.net.pos {
+      background: rgba(37, 99, 235, 0.16);
+    }
+
+    [data-theme="dark"] .cf-card.net.neg {
+      background: rgba(22, 163, 74, 0.16);
+    }
+
+    [data-theme="dark"] .milestone-chip {
+      background: #0f172a;
+      border-color: #334155;
+    }
+
+    [data-theme="dark"] .milestone-chip.done {
+      background: rgba(37, 99, 235, 0.22);
+      border-color: #3b82f6;
+      color: #93c5fd;
+    }
+
+    [data-theme="dark"] .milestone-chip.current {
+      background: rgba(217, 119, 6, 0.22);
+      border-color: #f59e0b;
+      color: #fcd34d;
+    }
+
+    [data-theme="dark"] .cf-filter-bar .cf-period-badge {
+      background: rgba(13, 148, 136, 0.2);
+      border-color: #0d9488;
+      color: #5eead4;
+    }
+
+    [data-theme="dark"] .zone-tabs {
+      background: #1e293b;
+      border-color: #334155;
+    }
+
+    [data-theme="dark"] .zone-tab-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .zone-tab-btn {
+      color: #cbd5e1;
+    }
+
+    [data-theme="dark"] .range-summary-banner {
+      background: rgba(37, 99, 235, 0.14);
+      border-color: #1d4ed8;
+      color: #e2e8f0;
+    }
+
+    [data-theme="dark"] .dd-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      border-color: #334155;
+    }
+    [data-theme="dark"] .dd-kpi {
+      background: #0f172a;
+      border-color: #334155;
+    }
+    [data-theme="dark"] .dd-track {
+      background: #334155;
+    }
+    [data-theme="dark"] .dd-preset-btn {
+      background: #0f172a;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    [data-theme="dark"] .dd-preset-btn.active {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    /* 區段切換 Tab */
+    .zone-tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px;
+      margin-top: 22px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      width: fit-content;
+      flex-wrap: wrap;
+    }
+
+    .zone-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .zone-tab-btn:hover {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text);
+    }
+
+    .zone-tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .zone-panel {
+      display: block;
+    }
+
+    .zone-panel.hidden {
+      display: none;
+    }
+
+    /* 區間合計提示條 */
+    .range-summary-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      color: #1e3a8a;
+    }
+    .range-summary-banner strong {
+      font-variant-numeric: tabular-nums;
+    }
+    .cf-mode-switch {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+    }
+    .cf-mode-switch button {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+    }
+    .cf-mode-switch button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 28px 16px 56px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 1.65rem;
+      color: var(--primary);
+      letter-spacing: 0.02em;
+    }
+
+    header p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    button.primary:hover {
+      background: #152b47;
+    }
+
+    button.sync {
+      background: var(--stock);
+      color: #fff;
+      border-color: var(--stock);
+    }
+
+    button.sync:hover {
+      background: #1d4ed8;
+    }
+
+    button.danger {
+      color: #e11d48;
+      border-color: #fecdd3;
+      background: #fff1f2;
+    }
+
+    button.danger:hover {
+      background: #ffe4e6;
+    }
+
+    .sheet-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .sheet-bar label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 320px;
+    }
+
+    .sheet-bar input[type="text"],
+    .sheet-bar input[type="number"],
+    .sheet-bar input[type="date"] {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .sheet-bar input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .sheet-bar .fx-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .sheet-bar .fx-box input[type="number"] {
+      width: 92px;
+      text-align: right;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      background: var(--card);
+      padding: 11px 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .status-group {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    #syncStatus {
+      color: var(--stock);
+      font-weight: 500;
+    }
+
+    #autoSaveStatus {
+      color: #0d9488;
+      font-weight: 500;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--border);
+    }
+
+    .summary-card.total {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      border-top-color: var(--primary);
+    }
+
+    .summary-card.stock { border-top-color: var(--stock); }
+    .summary-card.cash { border-top-color: var(--cash); }
+    .summary-card.savings { border-top-color: var(--savings); }
+    .summary-card.pnl { border-top-color: #64748b; }
+    .summary-card.pnl.is-gain { border-top-color: var(--gain); background: var(--gain-bg); }
+    .summary-card.pnl.is-loss { border-top-color: var(--loss); background: var(--loss-bg); }
+
+    .summary-card .label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .summary-card.total .label { color: #cbd5e1; }
+
+    .summary-card .value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-card.stock .value { color: var(--stock); }
+    .summary-card.cash .value { color: var(--cash); }
+    .summary-card.savings .value { color: var(--savings); }
+    .summary-card.pnl.is-gain .value { color: var(--gain); }
+    .summary-card.pnl.is-loss .value { color: var(--loss); }
+
+    .summary-card .pct {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    .summary-card.stock .pct { background: var(--stock-bg); color: var(--stock); }
+    .summary-card.cash .pct { background: var(--cash-bg); color: var(--cash); }
+    .summary-card.savings .pct { background: var(--savings-bg); color: var(--savings); }
+    .summary-card.pnl.is-gain .pct { background: #fee2e2; color: var(--gain); }
+    .summary-card.pnl.is-loss .pct { background: #dcfce7; color: var(--loss); }
+
+    /* 視覺化圖表區：兩張圓餅圖並排 */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .chart-header h3 {
+      font-size: 0.98rem;
+      color: var(--primary);
+    }
+
+    .chart-header span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .donut-layout {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .donut-wrap {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      flex-shrink: 0;
+      margin: 0 auto;
+    }
+
+    .donut-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .donut-svg circle.slice {
+      transition: stroke-dasharray 0.35s ease, stroke-dashoffset 0.35s ease, opacity 0.15s ease;
+      cursor: pointer;
+    }
+
+    .donut-svg circle.slice:hover {
+      opacity: 0.82;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .donut-center .center-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .donut-center .center-value {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .chart-legend {
+      flex: 1 1 160px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.83rem;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .chart-legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .chart-legend-row:hover {
+      background: #f8fafc;
+    }
+
+    .chart-legend-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      color: var(--text);
+    }
+
+    .chart-legend-name span.text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chart-legend-val {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      font-size: 0.8rem;
+    }
+
+    .chart-legend-val small {
+      color: var(--muted);
+      font-weight: 500;
+      margin-left: 4px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .empty-chart-msg {
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 8px 0;
+    }
+
+    .ratio-bar {
+      height: 10px;
+      width: 100%;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .ratio-seg {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .ratio-seg.stock { background: var(--stock); }
+    .ratio-seg.cash { background: var(--cash); }
+    .ratio-seg.savings { background: var(--savings); }
+
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header.stock { background: var(--stock-bg); }
+    .section-header.cash { background: var(--cash-bg); }
+    .section-header.savings { background: var(--savings-bg); }
+
+    .section-header h2 { font-size: 1.05rem; }
+    .section-header.stock h2 { color: var(--stock); }
+    .section-header.cash h2 { color: var(--cash); }
+    .section-header.savings h2 { color: var(--savings); }
+
+    .section-header .desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-left: 8px;
+      font-weight: 400;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.89rem;
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      background: #f8fafc;
+      white-space: nowrap;
+    }
+
+    th.num-col, td.num-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th.action-col, td.action-col {
+      text-align: center;
+      width: 48px;
+    }
+
+    tbody input[type="text"],
+    tbody input[type="number"],
+    tbody select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.87rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    tbody input[type="number"] {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .milestone-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .milestone-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .milestone-top h3 {
+      font-size: 1rem;
+      color: var(--primary);
+    }
+
+    .milestone-stats {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .milestone-stats strong {
+      color: var(--primary);
+      font-size: 1rem;
+    }
+
+    .milestone-track {
+      position: relative;
+      height: 16px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .milestone-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb 0%, #0d9488 65%, #d97706 100%);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .milestone-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .milestone-chip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .milestone-chip.done {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: var(--primary);
+    }
+
+    .milestone-chip.current {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+
+    .cf-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      margin-top: 24px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .cf-filter-bar strong {
+      color: var(--primary);
+      font-size: 0.96rem;
+    }
+    .cf-filter-bar select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #fff;
+      cursor: pointer;
+    }
+    .cf-filter-bar .cf-period-badge {
+      margin-left: auto;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #0d9488;
+      background: #f0fdfa;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #99f6e4;
+    }
+
+    .cashflow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .cf-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--border);
+    }
+
+    .cf-card.income { border-left-color: #0d9488; }
+    .cf-card.expense { border-left-color: #e11d48; }
+    .cf-card.net.pos { border-left-color: #2563eb; background: #eff6ff; }
+    .cf-card.net.neg { border-left-color: #16a34a; background: #f0fdf4; }
+
+    .cf-card .label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cf-card .value {
+      font-size: 1.28rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cf-card.income .value { color: #0d9488; }
+    .cf-card.expense .value { color: #e11d48; }
+    .cf-card.net.pos .value { color: #2563eb; }
+    .cf-card.net.neg .value { color: #16a34a; }
+
+    .section-header.income { background: #f0fdfa; }
+    .section-header.income h2 { color: #0d9488; }
+    .section-header.expense { background: #fff1f2; }
+    .section-header.expense h2 { color: #e11d48; }
+
+    .custom-name-input {
+      margin-top: 6px;
+      background: #f8fafc !important;
+      border-style: dashed !important;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .badge.usd {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .pnl-cell {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pnl-cell .pnl-pct {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .is-gain { color: var(--gain); }
+    .is-loss { color: var(--loss); }
+    .is-flat { color: var(--muted); }
+
+    .price-hint {
+      font-size: 0.71rem;
+      color: var(--muted);
+      margin-top: 2px;
+      display: block;
+      text-align: right;
+    }
+
+    .remove-btn {
+      padding: 4px 8px;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      border: none;
+      background: transparent;
+    }
+
+    .remove-btn:hover {
+      color: #e11d48;
+      background: #fff1f2;
+    }
+
+    tfoot td {
+      font-weight: 700;
+      background: #f8fafc;
+      border-bottom: none;
+      padding: 12px 12px;
+    }
+
+    .add-row-bar {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .add-row-bar button {
+      font-size: 0.82rem;
+      padding: 5px 12px;
+    }
+
+    .note-tip {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .help-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .help-box strong { color: var(--text); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; }
+
+    /* 區塊三：0050 高點回檔追蹤器 */
+    .dd-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .dd-hero {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+    }
+    .dd-hero h2 {
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+    .dd-hero p {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+    .dd-pill {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .dd-grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .dd-kpi {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .dd-kpi .lbl {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .dd-kpi .val {
+      font-size: 1.32rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .dd-kpi .sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .dd-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .dd-field label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .dd-field input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      background: var(--card);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .dd-presets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .dd-preset-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+    .dd-preset-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .dd-bar-wrap {
+      margin-top: 6px;
+    }
+    .dd-bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .dd-track {
+      position: relative;
+      height: 16px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .dd-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0d9488 0%, #2563eb 70%, #dc2626 100%);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+
+    /* 區塊四：每月收支與貸款壓力試算（深色卡片 + 滑桿 + 壓力燈號） */
+    .ls-panel {
+      background: #141618;
+      color: #f1f5f9;
+      border: 1px solid #262b30;
+      border-radius: 16px;
+      padding: 22px 24px 26px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+      margin-bottom: 20px;
+    }
+    .ls-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .ls-title-group h2 {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 3px;
+    }
+    .ls-title-group p {
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+    .ls-light-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: #1e242b;
+      color: #f8fafc;
+    }
+    .ls-light-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .ls-light-ok .ls-light-dot { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+    .ls-light-warn .ls-light-dot { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; }
+    .ls-light-danger .ls-light-dot { background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+    .ls-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      align-items: center;
+      padding: 10px 0 18px;
+      border-bottom: 1px solid #262b30;
+    }
+    .ls-kpi-cell {
+      text-align: center;
+      padding: 4px 10px;
+      position: relative;
+    }
+    .ls-kpi-cell:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 12%;
+      height: 76%;
+      width: 1px;
+      background: #2b3138;
+    }
+    .ls-kpi-cell .lbl { font-size: 0.78rem; color: #94a3b8; margin-bottom: 4px; }
+    .ls-kpi-cell .val { font-size: 1.52rem; font-weight: 700; font-variant-numeric: tabular-nums; color: #f8fafc; }
+    .ls-kpi-cell .val.pos { color: #22c55e; }
+    .ls-kpi-cell .val.neg { color: #f87171; }
+    .ls-income-box {
+      margin-top: 16px;
+      margin-bottom: 18px;
+    }
+    .ls-income-box label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ls-income-input-wrap {
+      display: flex;
+      align-items: center;
+      background: #1b1e22;
+      border: 1px solid #2d333b;
+      border-radius: 10px;
+      padding: 10px 14px;
+      gap: 8px;
+    }
+    .ls-income-input-wrap span { color: #94a3b8; font-weight: 700; }
+    .ls-income-input-wrap input {
+      width: 100%;
+      background: transparent !important;
+      border: none !important;
+      color: #f8fafc !important;
+      font-size: 1.05rem;
+      font-weight: 700;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .ls-dist-bar {
+      height: 12px;
+      width: 100%;
+      background: #252a30;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin: 8px 0 18px;
+    }
+    .ls-dist-loan { background: #93c5fd; height: 100%; transition: width 0.2s ease; }
+    .ls-dist-living { background: #4ade80; height: 100%; transition: width 0.2s ease; }
+    .ls-group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 4px;
+      cursor: pointer;
+      user-select: none;
+      border-top: 1px solid #262b30;
+      margin-top: 6px;
+    }
+    .ls-group-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: #f8fafc;
+    }
+    .ls-group-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .ls-group-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.92rem;
+    }
+    .ls-group-meta small { color: #94a3b8; }
+    .ls-sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(260px, 1fr));
+      gap: 14px 20px;
+      padding: 8px 4px 16px;
+    }
+    .ls-sliders-grid.collapsed { display: none; }
+    .ls-slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .ls-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ls-slider-row input[type="range"] {
+      flex: 1;
+      accent-color: #e2e8f0;
+      cursor: pointer;
+    }
+    .ls-num-box {
+      display: flex;
+      align-items: center;
+      background: #1b1e22;
+      border: 1px solid #2d333b;
+      border-radius: 8px;
+      padding: 6px 10px;
+      width: 126px;
+      gap: 4px;
+    }
+    .ls-num-box span { color: #94a3b8; font-size: 0.82rem; }
+    .ls-num-box input {
+      width: 100%;
+      background: transparent !important;
+      border: none !important;
+      color: #f8fafc !important;
+      text-align: right;
+      font-weight: 700;
+      font-size: 0.9rem;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .ls-footer-note {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #262b30;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ls-mini-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ls-mini-btn {
+      background: #1e242b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .ls-mini-btn:hover { background: #2b333d; }
+    @media (max-width: 720px) {
+      .ls-kpi-strip { grid-template-columns: 1fr; }
+      .ls-sliders-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .actions, .sheet-bar, .add-row-bar, .action-col, .toast { display: none !important; }
+      .section-card, .summary-card, .chart-card, .meta-bar { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>個人資產統計表（網頁版 v19）</h1>
+        <p>整合 Google Sheets（GViz）免 CORS 同步現價、雙圓餅圖配置分析與紅賺綠賠盈虧</p>
+      </div>
+      <div class="actions">
+        <button id="themeToggleBtn" onclick="toggleTheme()" title="切換日間/夜間模式">🌙 夜間模式</button>
+        <button class="sync" onclick="syncFromGoogleSheet(true)">↻ 同步 Google 試算表現價</button>
+        <button class="primary" onclick="exportCSV()">匯出 CSV</button>
+        <button onclick="triggerImportCSV()">匯入 CSV</button>
+        <input type="file" id="importCsvInput" accept=".csv,text/csv" style="display: none;" />
+        <button onclick="window.print()">列印 / 存成 PDF</button>
+        <button class="danger" onclick="resetData()">清空重置</button>
+      </div>
+    </header>
+
+    <div class="sheet-bar">
+      <label>
+        Google 試算表連結或 ID：
+        <input type="text" id="sheetInput" placeholder="貼上試算表網址或 ID（預設已填入你的試算表）" />
+      </label>
+      <div class="fx-box">
+        <span>USD/TWD 匯率：</span>
+        <input type="number" id="usdFx" min="1" step="0.01" />
+      </div>
+      <label style="flex: 0 0 auto;">
+        盤點日期：
+        <input type="date" id="snapshotDate" />
+      </label>
+    </div>
+
+    <div class="meta-bar">
+      <span id="sheetHint">同步來源：Google Sheets GViz JSON（若未發布到網路，可改用手動備用現價）</span>
+      <div class="status-group">
+        <span id="syncStatus">尚未同步</span>
+        <span id="autoSaveStatus"></span>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card total">
+        <div class="label">總資產合計 (TWD)</div>
+        <div class="value" id="grandTotal">$ 0</div>
+      </div>
+      <div class="summary-card stock">
+        <div class="label">股票總市值 <span class="pct" id="pct-stock">0%</span></div>
+        <div class="value" id="card-stock">$ 0</div>
+      </div>
+      <div class="summary-card pnl" id="pnl-card">
+        <div class="label">股票總盈虧 <span class="pct" id="pct-pnl">0.0%</span></div>
+        <div class="value" id="card-pnl">$ 0</div>
+      </div>
+      <div class="summary-card cash">
+        <div class="label">現金資產 <span class="pct" id="pct-cash">0%</span></div>
+        <div class="value" id="card-cash">$ 0</div>
+      </div>
+      <div class="summary-card savings">
+        <div class="label">儲蓄資產 <span class="pct" id="pct-savings">0%</span></div>
+        <div class="value" id="card-savings">$ 0</div>
+      </div>
+    </div>
+
+    <!-- 每 100 萬資產里程碑 -->
+    <div class="milestone-card">
+      <div class="milestone-top">
+        <h3>資產里程碑（每 100 萬一階）</h3>
+        <div class="milestone-stats" id="milestoneSummary">已達成 0 階 · 距下一里程碑還差 $ 1,000,000</div>
+      </div>
+      <div class="milestone-track">
+        <div class="milestone-fill" id="milestoneFill" style="width: 0%;"></div>
+      </div>
+      <div class="milestone-badges" id="milestoneBadges"></div>
+    </div>
+
+    <!-- 兩張圓餅圖視覺化 -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>總資產配置圓餅圖</h3>
+          <span id="ratioText">尚未輸入金額</span>
+        </div>
+        <div class="donut-layout">
+          <div class="donut-wrap">
+            <svg class="donut-svg" viewBox="0 0 42 42" id="assetPieSvg"></svg>
+            <div class="donut-center">
+              <span class="center-label" id="assetCenterLabel">總資產</span>
+              <span class="center-value" id="assetCenterValue">$ 0</span>
+            </div>
+          </div>
+          <div class="chart-legend" id="assetPieLegend"></div>
+        </div>
+        <div class="ratio-bar">
+          <div class="ratio-seg stock" id="bar-stock" style="width: 0%;"></div>
+          <div class="ratio-seg cash" id="bar-cash" style="width: 0%;"></div>
+          <div class="ratio-seg savings" id="bar-savings" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>股票持股佔比圓餅圖</h3>
+          <span id="stockRatioSub">依台幣市值計算</span>
+        </div>
+        <div class="donut-layout">
+          <div class="donut-wrap">
+            <svg class="donut-svg" viewBox="0 0 42 42" id="stockPieSvg"></svg>
+            <div class="donut-center">
+              <span class="center-label" id="stockCenterLabel">股票市值</span>
+              <span class="center-value" id="stockCenterValue">$ 0</span>
+            </div>
+          </div>
+          <div class="chart-legend" id="stockPieLegend"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 區塊切換：資產區 / 收入與支出區（上方總覽、里程碑與圓餅圖維持不變） -->
+    <div class="zone-tabs">
+      <button class="zone-tab-btn active" id="tabAssetBtn" onclick="switchZone('asset')">📊 資產管理區（股票 / 現金 / 儲蓄）</button>
+      <button class="zone-tab-btn" id="tabCashflowBtn" onclick="switchZone('cashflow')">💰 收入與支出區（單月 / 區間統計）</button>
+      <button class="zone-tab-btn" id="tabDrawdownBtn" onclick="switchZone('drawdown')">📉 0050 高點回檔追蹤</button>
+      <button class="zone-tab-btn" id="tabLoanStressBtn" onclick="switchZone('loanStress')">📐 每月收支與貸款壓力試算</button>
+    </div>
+
+    <!-- 區塊一：資產管理區 -->
+    <div id="assetZone" class="zone-panel">
+      <div id="sectionsContainer"></div>
+    </div>
+
+    <!-- 區塊二：收入與支出區 -->
+    <div id="cashflowZone" class="zone-panel hidden">
+    <!-- 上半部：收支統計區間查詢 -->
+    <div class="cf-filter-bar" style="margin-top: 8px;">
+      <strong>🔍 收支統計區間查詢：</strong>
+      <label style="display:flex;align-items:center;gap:4px;">
+        從
+        <select id="cfStartYear">
+          <option value="2025">2025</option>
+          <option value="2026" selected>2026</option>
+          <option value="2027">2027</option>
+          <option value="2028">2028</option>
+        </select>年
+        <select id="cfStartMonth">
+          <option value="01">1</option><option value="02">2</option><option value="03">3</option>
+          <option value="04">4</option><option value="05">5</option><option value="06">6</option>
+          <option value="07">7</option><option value="08">8</option><option value="09">9</option>
+          <option value="10">10</option><option value="11">11</option><option value="12" selected>12</option>
+        </select>月
+      </label>
+      <span>～</span>
+      <label style="display:flex;align-items:center;gap:4px;">
+        至
+        <select id="cfEndYear">
+          <option value="2025">2025</option>
+          <option value="2026" selected>2026</option>
+          <option value="2027">2027</option>
+          <option value="2028">2028</option>
+        </select>年
+        <select id="cfEndMonth">
+          <option value="01">1</option><option value="02">2</option><option value="03">3</option>
+          <option value="04">4</option><option value="05">5</option><option value="06">6</option>
+          <option value="07">7</option><option value="08">8</option><option value="09">9</option>
+          <option value="10">10</option><option value="11">11</option><option value="12" selected>12</option>
+        </select>月
+      </label>
+      <div class="cf-mode-switch">
+        <button id="cfQuickMonthBtn" onclick="setCfQuickRange('thisMonth')">單月</button>
+        <button id="cfQuickYearBtn" onclick="setCfQuickRange('thisYear')">整年</button>
+      </div>
+      <span class="cf-period-badge" id="cfPeriodBadge">查詢區間：2026/12</span>
+    </div>
+
+    <!-- 區間總花費 / 總收入 / 結餘卡片 -->
+    <div class="cashflow-grid">
+      <div class="cf-card income">
+        <div class="label" id="cf-income-label">區間收入合計</div>
+        <div class="value" id="cf-income">$ 0</div>
+      </div>
+      <div class="cf-card expense">
+        <div class="label" id="cf-expense-label">區間支出合計（總花費）</div>
+        <div class="value" id="cf-expense">$ 0</div>
+      </div>
+      <div class="cf-card net" id="cf-net-card">
+        <div class="label"><span id="cf-net-label">區間結餘</span> <span class="badge" id="cf-save-rate">儲蓄率 0%</span></div>
+        <div class="value" id="cf-net">$ 0</div>
+      </div>
+    </div>
+
+    <!-- 下半部：記帳區（獨立選擇要填寫哪年哪月） -->
+    <div class="cf-filter-bar" style="margin-top: 26px; border-left: 4px solid var(--primary);">
+      <strong>📝 記帳月份選擇（每個月分開填寫）：</strong>
+      <label style="display:flex;align-items:center;gap:4px;">
+        <select id="cfEditYear">
+          <option value="2025">2025</option>
+          <option value="2026" selected>2026</option>
+          <option value="2027">2027</option>
+          <option value="2028">2028</option>
+        </select>年
+        <select id="cfEditMonth">
+          <option value="01">1</option><option value="02">2</option><option value="03">3</option>
+          <option value="04">4</option><option value="05">5</option><option value="06">6</option>
+          <option value="07">7</option><option value="08">8</option><option value="09">9</option>
+          <option value="10">10</option><option value="11">11</option><option value="12" selected>12</option>
+        </select>月
+      </label>
+      <span class="cf-period-badge" id="editTargetMonthBadge">目前編輯：2026 年 12 月</span>
+    </div>
+
+    <div id="cashflowContainer"></div>
+    </div><!-- /cashflowZone -->
+
+    <!-- 區塊三：0050 高點回檔距離追蹤器 -->
+    <div id="drawdownZone" class="zone-panel hidden">
+      <div class="dd-card">
+        <div class="dd-hero">
+          <div>
+            <h2>0050 元大台灣50 高點回檔距離追蹤器</h2>
+            <p>自動連動「一、股票資產」的 0050 股數與現價，也可手動試算不同前高基準</p>
+          </div>
+          <div class="dd-pill" id="ddBadge">距離前高 0.00%</div>
+        </div>
+
+        <div class="dd-grid-kpi">
+          <div class="dd-kpi">
+            <div class="lbl">0050 目前市值 (TWD)</div>
+            <div class="val" id="ddCurrentMv">$ 0</div>
+            <div class="sub" id="ddSharesInfo">持有 0 股</div>
+          </div>
+          <div class="dd-kpi">
+            <div class="lbl">前高基準市值 (TWD)</div>
+            <div class="val" id="ddPeakMv">$ 0</div>
+            <div class="sub" id="ddPeakPriceInfo">前高 — 元</div>
+          </div>
+          <div class="dd-kpi">
+            <div class="lbl">距離前次最高差額</div>
+            <div class="val" id="ddDiffMv">$ 0</div>
+            <div class="sub" id="ddDiffPct">回檔 0.00%</div>
+          </div>
+          <div class="dd-kpi">
+            <div class="lbl">回到前高所需漲幅</div>
+            <div class="val" id="ddRecoveryPct">+0.00%</div>
+            <div class="sub" id="ddPriceGap">價差 — 元</div>
+          </div>
+        </div>
+
+        <div class="dd-controls">
+          <div class="dd-field">
+            <label for="ddCurrentPrice">目前市價（元）</label>
+            <input type="number" id="ddCurrentPrice" min="0" step="0.05" />
+          </div>
+          <div class="dd-field">
+            <label for="ddPeakPrice">前次最高價（元）</label>
+            <input type="number" id="ddPeakPrice" min="0.01" step="0.05" />
+          </div>
+          <div class="dd-field">
+            <label for="ddShares">持有股數（股）</label>
+            <input type="number" id="ddShares" min="0" step="1" />
+          </div>
+        </div>
+
+        <div class="dd-presets">
+          <span>快速基準：</span>
+          <button class="dd-preset-btn" id="ddSyncAssetBtn" onclick="syncDdFromAsset()">連動股票資產 0050</button>
+          <button class="dd-preset-btn" onclick="setDdPeakPreset(120.80, this)">近 52 週最高 (120.80)</button>
+          <button class="dd-preset-btn" onclick="setDdPeakPreset(116.60, this)">歷史收盤新高 (116.60)</button>
+        </div>
+
+        <div class="dd-bar-wrap">
+          <div class="dd-bar-labels">
+            <span>0 元</span>
+            <span id="ddBarPctText">目前為前高的 0.0%</span>
+            <span id="ddBarPeakText">前高 — 元</span>
+          </div>
+          <div class="dd-track">
+            <div class="dd-fill" id="ddFill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /drawdownZone -->
+
+    <!-- 區塊四：每月收支與貸款壓力試算 -->
+    <div id="loanStressZone" class="zone-panel hidden">
+      <div class="ls-panel">
+        <div class="ls-top-bar">
+          <div class="ls-title-group">
+            <h2>每月收支與貸款壓力試算</h2>
+            <p>拖曳滑桿或直接輸入金額，即時計算現金流剩餘率與貸款壓力燈號</p>
+          </div>
+          <div class="ls-light-pill ls-light-ok" id="lsLightPill">
+            <span class="ls-light-dot"></span>
+            <span id="lsLightText">綠燈 · 壓力低</span>
+          </div>
+        </div>
+
+        <div class="ls-kpi-strip">
+          <div class="ls-kpi-cell">
+            <div class="lbl">每月貸款與生活支出</div>
+            <div class="val" id="lsTotalOut">$ 0</div>
+          </div>
+          <div class="ls-kpi-cell">
+            <div class="lbl">每月剩餘現金流（含新增貸款）</div>
+            <div class="val pos" id="lsRemaining">$ 0</div>
+          </div>
+          <div class="ls-kpi-cell">
+            <div class="lbl">現金流剩餘率</div>
+            <div class="val pos" id="lsRemainingRate">0%</div>
+          </div>
+        </div>
+
+        <div class="ls-income-box">
+          <label for="lsMonthlyIncome">
+            <span>平均月收入（年薪 ÷ 12，可手動調整或同步收支區）</span>
+            <div class="ls-mini-actions">
+              <button class="ls-mini-btn" onclick="syncLsFromCashflow()">↻ 同步收支區月均</button>
+              <button class="ls-mini-btn" onclick="resetLsDemo()">填入截圖範例</button>
+            </div>
+          </label>
+          <div class="ls-income-input-wrap">
+            <span>$</span>
+            <input type="number" id="lsMonthlyIncome" min="0" step="1000" />
+          </div>
+        </div>
+
+        <div style="font-size:0.86rem;color:#cbd5e1;display:flex;justify-content:space-between;align-items:center;">
+          <span>支出分布</span>
+          <span id="lsDsrCaption" style="font-size:0.78rem;color:#94a3b8;">貸款佔收入 0.0% · 現金備用金可撐 0.0 個月</span>
+        </div>
+        <div class="ls-dist-bar">
+          <div class="ls-dist-loan" id="lsDistLoan" style="width: 42%;"></div>
+          <div class="ls-dist-living" id="lsDistLiving" style="width: 58%;"></div>
+        </div>
+
+        <!-- 群組 1：既有與新增貸款月付金 -->
+        <div class="ls-group-header" onclick="toggleLsGroup('loan')">
+          <div class="ls-group-title">
+            <span class="ls-group-dot" style="background:#60a5fa;"></span>
+            <span>既有與新增貸款月付金</span>
+          </div>
+          <div class="ls-group-meta">
+            <small id="lsLoanPct">0%</small>
+            <strong id="lsLoanSubtotal">$ 0</strong>
+            <span id="lsLoanCaret">⌃</span>
+          </div>
+        </div>
+        <div class="ls-sliders-grid" id="lsLoanGrid">
+          <div class="ls-slider-item">
+            <label><span>既有主力貸款月付</span><span id="lsLblMainLoan">$ 0</span></label>
+            <div class="ls-slider-row">
+              <input type="range" id="lsRangeMainLoan" min="0" max="80000" step="100" />
+              <div class="ls-num-box"><span>$</span><input type="number" id="lsMainLoan" min="0" step="100" /></div>
+            </div>
+          </div>
+          <div class="ls-slider-item">
+            <label><span>既有小額貸款 1</span><span id="lsLblSmallLoan1">$ 0</span></label>
+            <div class="ls-slider-row">
+              <input type="range" id="lsRangeSmallLoan1" min="0" max="30000" step="100" />
+              <div class="ls-num-box"><span>$</span><input type="number" id="lsSmallLoan1" min="0" step="100" /></div>
+            </div>
+          </div>
+          <div class="ls-slider-item">
+            <label><span>既有小額貸款 2</span><span id="lsLblSmallLoan2">$ 0</span></label>
+            <div class="ls-slider-row">
+              <input type="range" id="lsRangeSmallLoan2" min="0" max="30000" step="100" />
+              <div class="ls-num-box"><span>$</span><input type="number" id="lsSmallLoan2" min="0" step="100" /></div>
+            </div>
+          </div>
+          <div class="ls-slider-item">
+            <label><span>預計新增貸款月付</span><span id="lsLblNewLoan">$ 0</span></label>
+            <div class="ls-slider-row">
+              <input type="range" id="lsRangeNewLoan" min="0" max="50000" step="100" />
+              <div class="ls-num-box"><span>$</span><input type="number" id="lsNewLoan" min="0" step="100" /></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 群組 2：日常生活與固定開銷 -->
+        <div class="ls-group-header" onclick="toggleLsGroup('living')">
+          <div class="ls-group-title">
+            <span class="ls-group-dot" style="background:#4ade80;"></span>
+            <span>日常生活與固定開銷</span>
+          </div>
+          <div class="ls-group-meta">
+            <small id="lsLivingPct">0%</small>
+            <strong id="lsLivingSubtotal">$ 0</strong>
+            <span id="lsLivingCaret">⌃</span>
+          </div>
+        </div>
+        <div class="ls-sliders-grid" id="lsLivingGrid">
+          <div class="ls-slider-item">
+            <label><span>房租與水電瓦斯</span><span id="lsLblHousing">$ 0</span></label>
+            <div class="ls-slider-row">
+              <input type="range" id="lsRangeHousing" min="0" max="60000" step="100" />
+              <div class="ls-num-box"><span>$</span><input type="number" id="lsHousing" min="0" step="100" /></div>
+            </div>
+          </div>
+          <div class="ls-slider-item">
+            <label><span>餐飲、交通與日用</span><span id="lsLblLiving">$ 0</span></label>
+            <div class="ls-slider-row">
+              <input type="range" id="lsRangeLiving" min="0" max="60000" step="100" />
+              <div class="ls-num-box"><span>$</span><input type="number" id="lsLiving" min="0" step="100" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ls-footer-note">
+          <span id="lsFootNote">此試算以平均月薪為基準；燈號依據「現金流剩餘率」與「貸款收支比」綜合判定（綠燈：剩餘率 ≥ 20% 且 DSR ≤ 35%／黃燈：中等留意／紅燈：偏緊警戒）。</span>
+          <span id="lsStressReason">目前判定：—</span>
+        </div>
+      </div>
+    </div><!-- /loanStressZone -->
+
+    <div class="help-box">
+      <strong>如何使用 Google 試算表同步：</strong>
+      1. 打開你的 Google 試算表 → 點選「檔案」→「共用」→「發布到網路」→ 發布「股票資產」與「資產總覽」（可選 CSV 或網頁）。<br />
+      2. 回到本網頁點擊右上角 <strong>「↻ 同步 Google 試算表現價」</strong>，會自動抓取試算表內的現價與 USD/TWD 匯率（若試算表尚未發布或遇到權限限制，仍可直接在「手動備用現價」輸入價格並照常計算盈虧與更新圓餅圖）。
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已更新</div>
+
+  <script>
+    const STORAGE_KEY = 'personal_asset_3categories_v19';
+    const DEFAULT_SHEET_ID = '1VoiRa1J_OhevF5UP0FrZSGvoU_5av0Yjg_zR1ANeDi8';
+
+    const STOCK_PIE_COLORS = [
+      '#2563eb', '#0ea5e9', '#6366f1', '#8b5cf6', '#ec4899',
+      '#f97316', '#eab308', '#10b981', '#14b8a6', '#64748b'
+    ];
+
+    const SAVINGS_OPTIONS = [
+      {
+        group: '存款與保單',
+        items: [
+          '銀行定存',
+          '外幣定存 / 外幣存款',
+          '儲蓄險 / 利變型保單',
+          '外幣儲蓄險（美元計價）',
+          '勞退自提 / 退休專戶'
+        ]
+      },
+      {
+        group: '貴金屬與基金',
+        items: [
+          '黃金存摺 / 實體黃金',
+          '貨幣型基金 / 債券型基金',
+          '定期定額基金'
+        ]
+      },
+      {
+        group: '其他',
+        items: ['__CUSTOM__']
+      }
+    ];
+
+    const INCOME_OPTIONS = [
+      {
+        group: '主要工作收入',
+        items: [
+          '本薪 / 薪資收入',
+          '獎金 / 年終 / 績效',
+          '加班費 / 津貼 / 補助'
+        ]
+      },
+      {
+        group: '投資與被動收入',
+        items: [
+          '股息 / 配息收入',
+          '利息收入（活存 / 定存）',
+          '資本利得 / 賣股獲利',
+          '租金收入'
+        ]
+      },
+      {
+        group: '副業與其他收入',
+        items: [
+          '兼職 / 接案 / 外快',
+          '二手轉售 / 閒置出清',
+          '信用卡回饋 / 現金回饋',
+          '退稅 / 補助 / 退款 / 禮金'
+        ]
+      },
+      {
+        group: '其他',
+        items: ['__CUSTOM__']
+      }
+    ];
+
+    const EXPENSE_OPTIONS = [
+      {
+        group: '食衣住行日常支出',
+        items: [
+          '餐飲伙食 / 飲料',
+          '超商採買 / 零食 / 咖啡',
+          '房租 / 房貸 / 管理費',
+          '交通通勤 / 客運 / 捷運 / 加油',
+          '水電瓦斯 / 網路電信',
+          '生活用品 / 清潔耗材 / 家電'
+        ]
+      },
+      {
+        group: '健康、運動與外在保養',
+        items: [
+          '健身房 / 運動課程 / 裝備',
+          '保健食品 / 蛋白飲 / 營養品',
+          '醫療看診 / 牙醫 / 藥局',
+          '治裝 / 鞋包 / 配件',
+          '保養品 / 髮品 / 理髮'
+        ]
+      },
+      {
+        group: '訂閱、娛樂與社交',
+        items: [
+          '串流訂閱 / 軟體 / 雲端',
+          '聚餐 / 約會 / 咖啡廳',
+          '旅遊 / 住宿 / 機票',
+          '娛樂 / 電影 / 遊戲 / 桌遊',
+          '孝親 / 送禮 / 紅白包'
+        ]
+      },
+      {
+        group: '固定責任與學習成長',
+        items: [
+          '保險費（醫療 / 意外 / 儲蓄）',
+          '稅費（所得稅 / 牌照 / 燃料）',
+          '書籍 / 進修 / 證照考試',
+          '投資手續費 / 轉帳手續費'
+        ]
+      },
+      {
+        group: '其他',
+        items: ['__CUSTOM__']
+      }
+    ];
+
+    const CASHFLOW_NOTE_OPTIONS = {
+      // 收入備註
+      '本薪 / 薪資收入': ['稅後實領', '含伙食津貼', '含全勤獎金', '扣勞健保後實領'],
+      '獎金 / 年終 / 績效': ['年終獎金', '三節獎金（端午/中秋）', '季績效獎金', '專案分紅'],
+      '加班費 / 津貼 / 補助': ['平日/假日加班費', '差旅津貼', '住宿/租屋補助', '交通補助'],
+      '股息 / 配息收入': ['台股 ETF 配息', '美股股息（已扣稅）', '個股現金股利', '債券/基金配息'],
+      '利息收入（活存 / 定存）': ['數位帳戶高利活存', '台幣定存利息', '外幣定存利息'],
+      '資本利得 / 賣股獲利': ['台股獲利了結', '美股獲利了結', '波段價差'],
+      '租金收入': ['房租收入', '車位出租'],
+      '兼職 / 接案 / 外快': ['設計/繪圖接案', '顧問/教學費', '假日兼職'],
+      '二手轉售 / 閒置出清': ['蝦皮/旋轉拍賣', 'FB 社團面交', '3C/家電出清'],
+      '信用卡回饋 / 現金回饋': ['刷卡現金回饋', 'LINE Points / 街口幣', '開戶/推薦回饋'],
+      '退稅 / 補助 / 退款 / 禮金': ['綜合所得稅退稅', '政府補助', '網購/機票退款', '禮金/紅包'],
+
+      // 支出備註
+      '餐飲伙食 / 飲料': ['平日三餐/便當', '超商高蛋白餐/豆漿', '水煮蛋/健康餐', '手搖飲/無糖茶', '外送平台'],
+      '超商採買 / 零食 / 咖啡': ['7-11 / 全家', '早餐/咖啡', '水果/點心', '全聯/賣場食材'],
+      '房租 / 房貸 / 管理費': ['每月房租', '房屋貸款本息', '社區管理費'],
+      '交通通勤 / 客運 / 捷運 / 加油': ['客運（台中↔台北）', '高鐵/台鐵', '捷運/公車/TPASS', '機車/汽車加油', '停車費/保養'],
+      '水電瓦斯 / 網路電信': ['手機月租費', '家用寬頻/網路', '台電電費', '自來水/瓦斯費'],
+      '生活用品 / 清潔耗材 / 家電': ['衛生紙/洗衣精/日用品', '廚房/餐具耗材', '濾心/淨水器耗材', '小家電/3C配件'],
+      '健身房 / 運動課程 / 裝備': ['健身房月費/會籍', '單次入場費', '教練課/滑雪/游泳', '運動服飾/護具'],
+      '保健食品 / 蛋白飲 / 營養品': ['大豆分離蛋白', '魚油 / DHA+EPA', '維他命 D3 / 薑黃 / 綜合維他命'],
+      '醫療看診 / 牙醫 / 藥局': ['診所掛號費', '牙醫洗牙/治療', '藥局成藥/貼布'],
+      '治裝 / 鞋包 / 配件': ['日常衣物/上衣/褲子', '機能/防水鞋款', '外套/保暖層', '包包/皮夾'],
+      '保養品 / 髮品 / 理髮': ['剪髮/燙髮', '髮蠟/造型品', '面膜/精華液/洗髮精', '指緣油/身體乳'],
+      '串流訂閱 / 軟體 / 雲端': ['YouTube / Netflix / Disney+', 'Spotify / Apple Music', 'iCloud / Google One', 'AI / 生產力工具訂閱'],
+      '聚餐 / 約會 / 咖啡廳': ['女友約會', '朋友聚餐', '深夜咖啡廳/下午茶', '酒吧/宵夜'],
+      '旅遊 / 住宿 / 機票': ['機票/高鐵套票', '飯店/民宿住宿', '國外網卡/旅遊保險', '伴手禮/藥妝/門票'],
+      '娛樂 / 電影 / 遊戲 / 桌遊': ['電影票', '桌遊/密室逃脫', '手遊/PC 遊戲', '演唱會/展覽'],
+      '孝親 / 送禮 / 紅白包': ['給媽媽孝親費', '生日/節日禮物', '婚禮紅包/慰問'],
+      '保險費（醫療 / 意外 / 儲蓄）': ['實支實付/醫療險', '意外險/壽險', '旅平險', '機車強制/任意險'],
+      '稅費（所得稅 / 牌照 / 燃料）': ['綜合所得稅', '汽機車牌照稅', '汽機車燃料費'],
+      '書籍 / 進修 / 證照考試': ['專業書籍/電子書', '線上課程', '證照/法規考試報名費'],
+      '投資手續費 / 轉帳手續費': ['跨行轉帳手續費', '美股電匯費', '交易手續費']
+    };
+
+    const DEFAULT_NOTE_OPTIONS = ['固定支出/收入', '浮動支出/收入', '刷卡支付', '現金支付', '轉帳/網銀'];
+
+    function buildCashflowNoteSelect(itemName, selectedVal, customNoteVal, sIdx, rIdx) {
+      const options = CASHFLOW_NOTE_OPTIONS[itemName] || DEFAULT_NOTE_OPTIONS;
+      const isCustom = selectedVal === '__CUSTOM_NOTE__';
+      let html = `<select data-scope="cashflow" data-s="${sIdx}" data-r="${rIdx}" data-f="note">`;
+      html += `<option value="" ${!selectedVal ? 'selected' : ''}>— 選擇備註 —</option>`;
+      options.forEach(opt => {
+        html += `<option value="${escapeHtml(opt)}" ${selectedVal === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`;
+      });
+      // 若舊資料裡有原本手打的文字且不在選項內，保留為選項避免遺失
+      if (selectedVal && selectedVal !== '__CUSTOM_NOTE__' && !options.includes(selectedVal)) {
+        html += `<option value="${escapeHtml(selectedVal)}" selected>${escapeHtml(selectedVal)}</option>`;
+      }
+      html += `<option value="__CUSTOM_NOTE__" ${isCustom ? 'selected' : ''}>✎ 自訂備註…</option>`;
+      html += `</select>`;
+      if (isCustom) {
+        html += `<input type="text" class="custom-name-input" value="${escapeHtml(customNoteVal || '')}" placeholder="輸入自訂備註" data-scope="cashflow" data-s="${sIdx}" data-r="${rIdx}" data-f="customNote" />`;
+      }
+      return html;
+    }
+
+    const CASH_OPTIONS = [
+      {
+        group: '銀行帳戶',
+        items: [
+          '薪轉帳戶 / 活期存款',
+          '數位帳戶（高利活存）',
+          '日常消費帳戶',
+          '交割帳戶（證券戶活存）',
+          '備用金帳戶'
+        ]
+      },
+      {
+        group: '現金與電子支付',
+        items: [
+          '手邊現金 / 錢包',
+          '悠遊卡 / 一卡通',
+          'LINE Pay / 街口帳戶',
+          '全支付 / iPASS MONEY'
+        ]
+      },
+      {
+        group: '其他',
+        items: ['__CUSTOM__']
+      }
+    ];
+
+    const STOCK_CATALOG = [
+      { name: '2330 台積電', ticker: '2330', gf: 'TPE:2330', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '2327 國巨', ticker: '2327', gf: 'TPE:2327', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '00406A ETF', ticker: '00406A', gf: 'TPE:00406A', currency: 'TWD', group: '海外 / 科技 / 債券 ETF' },
+      { name: '00735 國泰臺韓科技', ticker: '00735', gf: 'TPE:00735', currency: 'TWD', group: '海外 / 科技 / 債券 ETF' },
+      { name: '2368 金像電', ticker: '2368', gf: 'TPE:2368', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '3013 亞電 / 6691 洋基工程', ticker: '6691', gf: 'TWO:6691', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '2408 南亞科', ticker: '2408', gf: 'TPE:2408', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '3260 威剛', ticker: '3260', gf: 'TWO:3260', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '8299 群聯', ticker: '8299', gf: 'TWO:8299', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '00894 中信小資高股息30 / 00935 永豐台灣AI', ticker: '00935', gf: 'TPE:00935', currency: 'TWD', group: '海外 / 科技 / 債券 ETF' },
+      { name: '00952 凱基台灣AI50', ticker: '00952', gf: 'TPE:00952', currency: 'TWD', group: '海外 / 科技 / 債券 ETF' },
+      { name: '00909 中信特選金融 / 00851 台新全球AI', ticker: '00851', gf: 'TPE:00851', currency: 'TWD', group: '海外 / 科技 / 債券 ETF' },
+      { name: '00762 元大全球AI', ticker: '00762', gf: 'TPE:00762', currency: 'TWD', group: '海外 / 科技 / 債券 ETF' },
+      { name: 'BOTZ Global X 機器人與AI', ticker: 'BOTZ', gf: 'BOTZ', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+      { name: 'AIQ Global X AI與大數據', ticker: 'AIQ', gf: 'AIQ', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+      { name: 'SMH VanEck 半導體 ETF', ticker: 'SMH', gf: 'SMH', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+      { name: 'PLTR Palantir', ticker: 'PLTR', gf: 'PLTR', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+      { name: 'MSFT 微軟 (Microsoft)', ticker: 'MSFT', gf: 'MSFT', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+      { name: 'GOOGL 字母控股 (Alphabet)', ticker: 'GOOGL', gf: 'GOOGL', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+      { name: 'META 臉書母公司 (Meta)', ticker: 'META', gf: 'META', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+      { name: 'DELL 戴爾 (Dell)', ticker: 'DELL', gf: 'DELL', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+      { name: 'SMCI 超微電腦 (Supermicro)', ticker: 'SMCI', gf: 'SMCI', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+
+      { name: '2454 聯發科', ticker: '2454', gf: 'TPE:2454', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '3711 日月光投控', ticker: '3711', gf: 'TPE:3711', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '2303 聯電', ticker: '2303', gf: 'TPE:2303', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '2379 瑞昱', ticker: '2379', gf: 'TPE:2379', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '3034 聯詠', ticker: '3034', gf: 'TPE:3034', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '3443 創意', ticker: '3443', gf: 'TPE:3443', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '3661 世芯-KY', ticker: '3661', gf: 'TPE:3661', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '5274 信驊', ticker: '5274', gf: 'TWO:5274', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '6669 緯穎', ticker: '6669', gf: 'TPE:6669', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '2382 廣達', ticker: '2382', gf: 'TPE:2382', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '3231 緯創', ticker: '3231', gf: 'TPE:3231', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '2317 鴻海', ticker: '2317', gf: 'TPE:2317', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '2356 英業達', ticker: '2356', gf: 'TPE:2356', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '2376 技嘉', ticker: '2376', gf: 'TPE:2376', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '2308 台達電', ticker: '2308', gf: 'TPE:2308', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '3017 奇鋐', ticker: '3017', gf: 'TPE:3017', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '3324 雙鴻', ticker: '3324', gf: 'TWO:3324', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '2345 智邦', ticker: '2345', gf: 'TPE:2345', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '3583 辛耘', ticker: '3583', gf: 'TPE:3583', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '3131 弘塑', ticker: '3131', gf: 'TWO:3131', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '1560 中砂', ticker: '1560', gf: 'TPE:1560', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '6187 萬潤', ticker: '6187', gf: 'TWO:6187', currency: 'TWD', group: 'AI / 半導體概念股（台股）' },
+      { name: '0050 元大台灣50', ticker: '0050', gf: 'TPE:0050', currency: 'TWD', group: '台股市值型 / 槓桿 ETF' },
+      { name: '006208 富邦台50', ticker: '006208', gf: 'TPE:006208', currency: 'TWD', group: '台股市值型 / 槓桿 ETF' },
+      { name: '00631L 元大台灣50正2', ticker: '00631L', gf: 'TPE:00631L', currency: 'TWD', group: '台股市值型 / 槓桿 ETF' },
+      { name: '00663L 國泰臺灣加權正2', ticker: '00663L', gf: 'TPE:00663L', currency: 'TWD', group: '台股市值型 / 槓桿 ETF' },
+      { name: '009816 凱基台灣TOP50', ticker: '009816', gf: 'TPE:009816', currency: 'TWD', group: '台股市值型 / 槓桿 ETF' },
+      { name: '0056 元大高股息', ticker: '0056', gf: 'TPE:0056', currency: 'TWD', group: '台股高股息 ETF' },
+      { name: '00878 國泰永續高股息', ticker: '00878', gf: 'TPE:00878', currency: 'TWD', group: '台股高股息 ETF' },
+      { name: '00919 群益台灣精選高息', ticker: '00919', gf: 'TPE:00919', currency: 'TWD', group: '台股高股息 ETF' },
+      { name: '00929 復華台灣科技優息', ticker: '00929', gf: 'TPE:00929', currency: 'TWD', group: '台股高股息 ETF' },
+      { name: '00940 元大台灣價值高息', ticker: '00940', gf: 'TPE:00940', currency: 'TWD', group: '台股高股息 ETF' },
+      { name: '00713 元大台灣高息低波', ticker: '00713', gf: 'TPE:00713', currency: 'TWD', group: '台股高股息 ETF' },
+      { name: '00662 富邦NASDAQ', ticker: '00662', gf: 'TPE:00662', currency: 'TWD', group: '海外 / 科技 / 債券 ETF' },
+      { name: '00646 元大S&P500', ticker: '00646', gf: 'TPE:00646', currency: 'TWD', group: '海外 / 科技 / 債券 ETF' },
+      { name: '00757 統一FANG+', ticker: '00757', gf: 'TPE:00757', currency: 'TWD', group: '海外 / 科技 / 債券 ETF' },
+      { name: '00830 國泰費城半導體', ticker: '00830', gf: 'TPE:00830', currency: 'TWD', group: '海外 / 科技 / 債券 ETF' },
+      { name: '00891 中信關鍵半導體', ticker: '00891', gf: 'TPE:00891', currency: 'TWD', group: '海外 / 科技 / 債券 ETF' },
+      { name: '00892 富邦台灣半導體', ticker: '00892', gf: 'TPE:00892', currency: 'TWD', group: '海外 / 科技 / 債券 ETF' },
+      { name: '00679B 元大美債20年', ticker: '00679B', gf: 'TWO:00679B', currency: 'TWD', group: '海外 / 科技 / 債券 ETF' },
+      { name: '00937B 群益ESG投等債20+', ticker: '00937B', gf: 'TWO:00937B', currency: 'TWD', group: '海外 / 科技 / 債券 ETF' },
+      { name: '2881 富邦金', ticker: '2881', gf: 'TPE:2881', currency: 'TWD', group: '熱門金融股與傳產權值' },
+      { name: '2882 國泰金', ticker: '2882', gf: 'TPE:2882', currency: 'TWD', group: '熱門金融股與傳產權值' },
+      { name: '2886 兆豐金', ticker: '2886', gf: 'TPE:2886', currency: 'TWD', group: '熱門金融股與傳產權值' },
+      { name: 'NVDA 輝達 (NVIDIA)', ticker: 'NVDA', gf: 'NVDA', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+      { name: 'TSM 台積電ADR (TSMC)', ticker: 'TSM', gf: 'TSM', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+      { name: 'AMD 超微 (AMD)', ticker: 'AMD', gf: 'AMD', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+      { name: 'AVGO 博通 (Broadcom)', ticker: 'AVGO', gf: 'AVGO', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+      { name: 'MU 美光 (Micron)', ticker: 'MU', gf: 'MU', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+      { name: 'ASML 艾司摩爾 (ASML)', ticker: 'ASML', gf: 'ASML', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+      { name: 'VOO Vanguard S&P 500', ticker: 'VOO', gf: 'VOO', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+      { name: 'QQQ Invesco Nasdaq 100', ticker: 'QQQ', gf: 'QQQ', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+      { name: 'SOXX iShares 半導體 ETF', ticker: 'SOXX', gf: 'SOXX', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+      { name: 'VIG Vanguard 股息成長', ticker: 'VIG', gf: 'VIG', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' },
+      { name: 'SCHD Schwab 高股息', ticker: 'SCHD', gf: 'SCHD', currency: 'USD', group: '美股 AI / 半導體 / 熱門 ETF' }
+    ];
+
+    const DEFAULT_DATA = {
+      sheetInput: DEFAULT_SHEET_ID,
+      usdFx: 32.5,
+      snapshotDate: new Date().toISOString().split('T')[0],
+      sections: [
+        {
+          id: 'stock',
+          title: '一、股票資產',
+          desc: '下拉選單挑選標的，輸入股數與成本均價；同步 Google 試算表現價或填入備用現價',
+          rows: [
+            { name: '0050 元大台灣50', shares: 1000, costPrice: 0, sheetPrice: 0, manualPrice: 0, source: '' },
+            { name: '00662 富邦NASDAQ', shares: 1000, costPrice: 0, sheetPrice: 0, manualPrice: 0, source: '' },
+            { name: '2330 台積電', shares: 100, costPrice: 0, sheetPrice: 0, manualPrice: 0, source: '' },
+            { name: '2327 國巨', shares: 0, costPrice: 0, sheetPrice: 0, manualPrice: 0, source: '' },
+            { name: '00406A ETF', shares: 0, costPrice: 0, sheetPrice: 0, manualPrice: 0, source: '' },
+            { name: '00735 國泰臺韓科技', shares: 0, costPrice: 0, sheetPrice: 0, manualPrice: 0, source: '' },
+            { name: '00935 永豐台灣AI', shares: 0, costPrice: 0, sheetPrice: 0, manualPrice: 0, source: '' },
+            { name: '00762 元大全球AI', shares: 0, costPrice: 0, sheetPrice: 0, manualPrice: 0, source: '' },
+            { name: 'NVDA 輝達 (NVIDIA)', shares: 0, costPrice: 0, sheetPrice: 0, manualPrice: 0, source: '' },
+            { name: 'AVGO 博通 (Broadcom)', shares: 0, costPrice: 0, sheetPrice: 0, manualPrice: 0, source: '' },
+            { name: 'MSFT 微軟 (Microsoft)', shares: 0, costPrice: 0, sheetPrice: 0, manualPrice: 0, source: '' }
+          ]
+        },
+        {
+          id: 'cash',
+          title: '二、現金資產',
+          desc: '隨時可動用的日常資金',
+          rows: [
+            { name: '薪轉帳戶 / 活期存款', customName: '', note: '例：銀行活存', amount: 0 },
+            { name: '數位帳戶（高利活存）', customName: '', note: '例：Richart / 王道 / 連線銀行', amount: 0 },
+            { name: '手邊現金 / 錢包', customName: '', note: '例：皮夾現金', amount: 0 }
+          ]
+        },
+        {
+          id: 'savings',
+          title: '三、儲蓄資產',
+          desc: '中長期存下、不輕易動用的資金',
+          rows: [
+            { name: '銀行定存', customName: '', currency: 'TWD', note: '例：一年期定存', amount: 0 },
+            { name: '外幣定存 / 外幣存款', customName: '', currency: 'TWD', note: '換算台幣填入', amount: 0 },
+            { name: '儲蓄險 / 利變型保單', customName: '', currency: 'TWD', note: '保單價值', amount: 0 },
+            { name: '外幣儲蓄險（美元計價）', customName: '', currency: 'USD', note: '以美元輸入，自動依匯率換算台幣', amount: 0 }
+          ]
+        }
+      ],
+      cashflow: [
+        {
+          id: 'income',
+          title: '四、每月收入',
+          desc: '下拉選單選擇收入來源，輸入本月金額',
+          rows: [
+            { name: '本薪 / 薪資收入', customName: '', note: '稅後實領', amount: 0 },
+            { name: '股息 / 配息收入', customName: '', note: 'ETF / 股票配息', amount: 0 }
+          ]
+        },
+        {
+          id: 'expense',
+          title: '五、每月支出',
+          desc: '下拉選單選擇支出類別，輸入本月金額',
+          rows: [
+            { name: '餐飲伙食 / 飲料', customName: '', note: '三餐、豆漿、蛋白飲', amount: 0 },
+            { name: '房租 / 房貸', customName: '', note: '居住成本', amount: 0 },
+            { name: '交通通勤 / 加油 / 停車', customName: '', note: '客運、捷運、油錢', amount: 0 },
+            { name: '健身房 / 運動課程', customName: '', note: '會籍或教練費', amount: 0 }
+          ]
+        }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        document.getElementById('autoSaveStatus').textContent = '已自動儲存';
+      } catch (e) {}
+    }
+
+    function extractSheetId(input) {
+      const s = String(input || '').trim();
+      const m = s.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return m ? m[1] : s;
+    }
+
+    function findCatalogItem(name) {
+      return STOCK_CATALOG.find(item => item.name === name) || null;
+    }
+
+    function formatCurrency(num, showSign = false) {
+      const val = Number(num) || 0;
+      const absStr = Math.abs(Math.round(val)).toLocaleString('zh-TW');
+      if (showSign) {
+        if (val > 0) return '+ $ ' + absStr;
+        if (val < 0) return '- $ ' + absStr;
+        return '$ 0';
+      }
+      return (val < 0 ? '- $ ' : '$ ') + absStr;
+    }
+
+    function formatShortCurrency(num) {
+      const val = Math.round(Number(num) || 0);
+      return '$ ' + val.toLocaleString('zh-TW');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function loadScriptGviz(sheetId, sheetName) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__gvizCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error('Timeout'));
+        }, 9000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = (data) => {
+          cleanup();
+          const cols = (data.table?.cols || []).map(c => c.label || '');
+          const rows = (data.table?.rows || []).map(r => (r.c || []).map(cell => (cell ? (cell.v ?? '') : '')));
+          resolve({ cols, rows });
+        };
+
+        script.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(sheetId)}/gviz/tq?sheet=${encodeURIComponent(sheetName)}&tqx=responseHandler:${cbName}`;
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('Script load error'));
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    async function syncFromGoogleSheet(showFeedback = false) {
+      const sheetId = extractSheetId(state.sheetInput || DEFAULT_SHEET_ID);
+      const statusEl = document.getElementById('syncStatus');
+      if (!sheetId) {
+        statusEl.textContent = '請先輸入 Google 試算表網址或 ID';
+        return;
+      }
+
+      statusEl.textContent = '正在從 Google 試算表同步現價…';
+      try {
+        const [stockData, overviewData] = await Promise.allSettled([
+          loadScriptGviz(sheetId, '股票資產'),
+          loadScriptGviz(sheetId, '資產總覽')
+        ]);
+
+        let updated = 0;
+        const priceByName = new Map();
+        const priceByTicker = new Map();
+
+        if (stockData.status === 'fulfilled') {
+          const { cols, rows } = stockData.value;
+          const nameIdx = cols.findIndex(c => c.includes('標的'));
+          const gfIdx = cols.findIndex(c => c.includes('GOOGLEFINANCE'));
+          const autoIdx = cols.findIndex(c => c.includes('自動現價'));
+          const manualIdx = cols.findIndex(c => c.includes('手動備用'));
+
+          rows.forEach(r => {
+            const label = String(r[nameIdx >= 0 ? nameIdx : 0] || '').trim();
+            const gf = String(r[gfIdx >= 0 ? gfIdx : 1] || '').trim();
+            const autoVal = parseFloat(r[autoIdx >= 0 ? autoIdx : 5]);
+            const manualVal = parseFloat(r[manualIdx >= 0 ? manualIdx : 6]);
+            const price = !isNaN(manualVal) && manualVal > 0 ? manualVal : (!isNaN(autoVal) && autoVal > 0 ? autoVal : 0);
+
+            if (label && price > 0) priceByName.set(label, price);
+            const tMatch = (gf || label).match(/(\d{4,6}[A-Za-z]?|NVDA|TSM|AMD|AVGO|MU|ASML|VOO|QQQ|SOXX|VIG|SCHD|BOTZ|AIQ|SMH|PLTR|MSFT|GOOGL|META|DELL|SMCI|00406A|00735|00935|00952|00762|00851)/i);
+            if (tMatch && price > 0) priceByTicker.set(tMatch[1].toUpperCase(), price);
+          });
+
+          const stockSec = state.sections.find(s => s.id === 'stock');
+          if (stockSec) {
+            stockSec.rows.forEach(row => {
+              const cat = findCatalogItem(row.name);
+              const ticker = cat ? cat.ticker.toUpperCase() : '';
+              const matched = priceByName.get(row.name) || (ticker ? priceByTicker.get(ticker) : 0);
+              if (matched && matched > 0) {
+                row.sheetPrice = matched;
+                row.source = 'Sheets同步';
+                updated++;
+              }
+            });
+          }
+        }
+
+        if (overviewData.status === 'fulfilled') {
+          const { rows } = overviewData.value;
+          for (const r of rows) {
+            const joined = r.join(' ');
+            if (joined.includes('匯率') || joined.includes('USD')) {
+              const num = r.map(v => parseFloat(v)).find(n => !isNaN(n) && n > 20 && n < 50);
+              if (num) {
+                state.usdFx = num;
+                break;
+              }
+            }
+          }
+        }
+
+        if (updated === 0) throw new Error('No prices synced');
+
+        saveState();
+        render();
+        statusEl.textContent = `已同步 ${updated} 檔現價（USD/TWD ${state.usdFx}）`;
+        if (showFeedback) showToast(`已同步 ${updated} 檔現價`);
+      } catch (e) {
+        statusEl.textContent = '⚠ 尚未偵測到公開同步資料（請確認試算表已「發布到網路」，或直接填手動備用現價）';
+        if (showFeedback) showToast('同步未成功，可改用「手動備用現價」');
+      }
+    }
+
+    /* 繪製 SVG 環圈圓餅圖 */
+    function renderDonutChart({ svgId, legendId, centerLabelId, centerValueId, defaultLabel, items }) {
+      const svg = document.getElementById(svgId);
+      const legend = document.getElementById(legendId);
+      const cLabel = document.getElementById(centerLabelId);
+      const cValue = document.getElementById(centerValueId);
+      if (!svg || !legend) return;
+
+      const validItems = items.filter(i => i.value > 0);
+      const total = validItems.reduce((sum, i) => sum + i.value, 0);
+
+      cLabel.textContent = defaultLabel;
+      cValue.textContent = formatShortCurrency(total);
+
+      const radius = 15.91549430918954; // 圓周長恰好為 100，方便百分比計算
+      let svgHtml = `<circle cx="21" cy="21" r="${radius}" fill="transparent" stroke="#e2e8f0" stroke-width="6"></circle>`;
+
+      if (total <= 0) {
+        svg.innerHTML = svgHtml;
+        legend.innerHTML = `<div class="empty-chart-msg">尚未輸入金額或市價</div>`;
+        return;
+      }
+
+      let cumulativePct = 0;
+      validItems.forEach((item, idx) => {
+        const pct = (item.value / total) * 100;
+        const dashArray = `${pct} ${100 - pct}`;
+        const dashOffset = 100 - cumulativePct;
+        cumulativePct += pct;
+
+        svgHtml += `<circle class="slice" data-idx="${idx}" cx="21" cy="21" r="${radius}" fill="transparent" stroke="${item.color}" stroke-width="6" stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}"></circle>`;
+      });
+
+      svg.innerHTML = svgHtml;
+
+      legend.innerHTML = validItems.map((item, idx) => {
+        const pct = ((item.value / total) * 100).toFixed(1);
+        return `
+          <div class="chart-legend-row" data-idx="${idx}">
+            <div class="chart-legend-name">
+              <span class="dot" style="background: ${item.color};"></span>
+              <span class="text" title="${escapeHtml(item.label)}">${escapeHtml(item.label)}</span>
+            </div>
+            <div class="chart-legend-val">$ ${Math.round(item.value).toLocaleString('zh-TW')}<small>${pct}%</small></div>
+          </div>
+        `;
+      }).join('');
+
+      const setHover = (idx) => {
+        const item = validItems[idx];
+        if (!item) return;
+        const pct = ((item.value / total) * 100).toFixed(1);
+        cLabel.textContent = item.shortLabel || item.label;
+        cValue.textContent = `${pct}%`;
+      };
+      const resetHover = () => {
+        cLabel.textContent = defaultLabel;
+        cValue.textContent = formatShortCurrency(total);
+      };
+
+      svg.querySelectorAll('circle.slice').forEach(el => {
+        el.addEventListener('mouseenter', () => setHover(Number(el.dataset.idx)));
+        el.addEventListener('mouseleave', resetHover);
+      });
+      legend.querySelectorAll('.chart-legend-row').forEach(el => {
+        el.addEventListener('mouseenter', () => setHover(Number(el.dataset.idx)));
+        el.addEventListener('mouseleave', resetHover);
+      });
+    }
+
+    function buildOptionSelect(options, placeholder, selectedVal, scope, sIdx, rIdx) {
+      let html = `<select data-scope="${scope}" data-s="${sIdx}" data-r="${rIdx}" data-f="name">`;
+      html += `<option value="" ${!selectedVal ? 'selected' : ''}>${escapeHtml(placeholder)}</option>`;
+      options.forEach(grp => {
+        html += `<optgroup label="${escapeHtml(grp.group)}">`;
+        grp.items.forEach(item => {
+          const isCustom = item === '__CUSTOM__';
+          const label = isCustom ? '✎ 其他（自行輸入項目）' : item;
+          html += `<option value="${escapeHtml(item)}" ${selectedVal === item ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+        });
+        html += `</optgroup>`;
+      });
+      html += `</select>`;
+      return html;
+    }
+
+    function getDropdownConfig(secId) {
+      if (secId === 'cash') return { options: CASH_OPTIONS, placeholder: '— 請選擇現金項目 —' };
+      if (secId === 'savings') return { options: SAVINGS_OPTIONS, placeholder: '— 請選擇儲蓄項目 —' };
+      if (secId === 'income') return { options: INCOME_OPTIONS, placeholder: '— 請選擇收入項目 —' };
+      if (secId === 'expense') return { options: EXPENSE_OPTIONS, placeholder: '— 請選擇支出項目 —' };
+      return null;
+    }
+
+    function buildCashSelect(selectedVal, sIdx, rIdx) {
+      let html = `<select data-s="${sIdx}" data-r="${rIdx}" data-f="name">`;
+      html += `<option value="" ${!selectedVal ? 'selected' : ''}>— 請選擇現金項目 —</option>`;
+      CASH_OPTIONS.forEach(grp => {
+        html += `<optgroup label="${escapeHtml(grp.group)}">`;
+        grp.items.forEach(item => {
+          const isCustom = item === '__CUSTOM__';
+          const label = isCustom ? '✎ 其他（自行輸入項目）' : item;
+          html += `<option value="${escapeHtml(item)}" ${selectedVal === item ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+        });
+        html += `</optgroup>`;
+      });
+      html += `</select>`;
+      return html;
+    }
+
+    function buildStockSelect(selectedVal, sIdx, rIdx) {
+      const groups = {};
+      STOCK_CATALOG.forEach(item => {
+        if (!groups[item.group]) groups[item.group] = [];
+        groups[item.group].push(item);
+      });
+
+      let html = `<select data-s="${sIdx}" data-r="${rIdx}" data-f="name">`;
+      html += `<option value="" ${!selectedVal ? 'selected' : ''}>— 請選擇股票 / ETF —</option>`;
+      Object.entries(groups).forEach(([grpName, items]) => {
+        html += `<optgroup label="${escapeHtml(grpName)}">`;
+        items.forEach(item => {
+          html += `<option value="${escapeHtml(item.name)}" ${selectedVal === item.name ? 'selected' : ''}>${escapeHtml(item.name)}</option>`;
+        });
+        html += `</optgroup>`;
+      });
+      html += `</select>`;
+      return html;
+    }
+
+    function render() {
+      document.getElementById('sheetInput').value = state.sheetInput || '';
+      document.getElementById('usdFx').value = state.usdFx || 32.5;
+      document.getElementById('snapshotDate').value = state.snapshotDate || '';
+
+      const container = document.getElementById('sectionsContainer');
+      container.innerHTML = '';
+
+      state.sections.forEach((sec, sIdx) => {
+        const isStock = sec.id === 'stock';
+        const card = document.createElement('div');
+        card.className = 'section-card';
+
+        const header = document.createElement('div');
+        header.className = 'section-header ' + sec.id;
+        header.innerHTML = `<h2>${escapeHtml(sec.title)}<span class="desc">${escapeHtml(sec.desc)}</span></h2>`;
+        card.appendChild(header);
+
+        const table = document.createElement('table');
+        if (isStock) {
+          table.innerHTML = `
+            <thead>
+              <tr>
+                <th style="width: 22%;">標的名稱</th>
+                <th style="width: 7%;">幣別</th>
+                <th class="num-col" style="width: 9%;">股數</th>
+                <th class="num-col" style="width: 10%;">成本均價</th>
+                <th class="num-col" style="width: 10%;">Sheets現價</th>
+                <th class="num-col" style="width: 11%;">手動備用現價</th>
+                <th class="num-col" style="width: 12%;">總市值(TWD)</th>
+                <th class="num-col" style="width: 14%;">未實現盈虧</th>
+                <th class="action-col">刪除</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sec.rows.map((row, rIdx) => {
+                const cat = findCatalogItem(row.name);
+                const curr = cat ? cat.currency : 'TWD';
+                return `
+                  <tr>
+                    <td>${buildStockSelect(row.name, sIdx, rIdx)}</td>
+                    <td><span class="badge ${curr === 'USD' ? 'usd' : ''}">${curr}</span></td>
+                    <td class="num-col"><input type="number" min="0" step="1" value="${row.shares || ''}" placeholder="0" data-s="${sIdx}" data-r="${rIdx}" data-f="shares" /></td>
+                    <td class="num-col"><input type="number" min="0" step="0.01" value="${row.costPrice || ''}" placeholder="成本" data-s="${sIdx}" data-r="${rIdx}" data-f="costPrice" /></td>
+                    <td class="num-col">
+                      <span>${row.sheetPrice ? row.sheetPrice.toLocaleString('zh-TW') : '—'}</span>
+                      ${row.source ? `<span class="price-hint">${escapeHtml(row.source)}</span>` : ''}
+                    </td>
+                    <td class="num-col"><input type="number" min="0" step="0.01" value="${row.manualPrice || ''}" placeholder="覆寫市價" data-s="${sIdx}" data-r="${rIdx}" data-f="manualPrice" /></td>
+                    <td class="num-col" id="mv-${rIdx}">$ 0</td>
+                    <td class="num-col pnl-cell is-flat" id="pnl-${rIdx}">—</td>
+                    <td class="action-col"><button class="remove-btn" title="刪除此列" onclick="removeRow(${sIdx}, ${rIdx})">✕</button></td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="6">股票資產小計（總成本：<span id="stock-total-cost">$ 0</span>）</td>
+                <td class="num-col" id="subtotal-stock">$ 0</td>
+                <td class="num-col pnl-cell is-flat" id="subtotal-stock-pnl">$ 0</td>
+                <td class="action-col"></td>
+              </tr>
+            </tfoot>
+          `;
+        } else if (sec.id === 'savings') {
+          table.innerHTML = `
+            <thead>
+              <tr>
+                <th style="width: 28%;">項目名稱</th>
+                <th style="width: 10%;">幣別</th>
+                <th>機構 / 備註</th>
+                <th class="num-col" style="width: 150px;">原幣金額</th>
+                <th class="num-col" style="width: 150px;">折合台幣 (TWD)</th>
+                <th class="action-col">刪除</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sec.rows.map((row, rIdx) => {
+                const dd = getDropdownConfig(sec.id);
+                const curr = row.currency || (row.name && row.name.includes('美元') ? 'USD' : 'TWD');
+                const nameCell = `${buildOptionSelect(dd.options, dd.placeholder, row.name, 'sections', sIdx, rIdx)}${row.name === '__CUSTOM__'
+                  ? `<input type="text" class="custom-name-input" value="${escapeHtml(row.customName || '')}" placeholder="輸入自訂項目名稱" data-scope="sections" data-s="${sIdx}" data-r="${rIdx}" data-f="customName" />`
+                  : ''}`;
+                return `
+                <tr>
+                  <td>${nameCell}</td>
+                  <td>
+                    <select data-scope="sections" data-s="${sIdx}" data-r="${rIdx}" data-f="currency">
+                      <option value="TWD" ${curr === 'TWD' ? 'selected' : ''}>TWD</option>
+                      <option value="USD" ${curr === 'USD' ? 'selected' : ''}>USD</option>
+                    </select>
+                  </td>
+                  <td><input type="text" value="${escapeHtml(row.note)}" placeholder="輸入機構或備註" data-scope="sections" data-s="${sIdx}" data-r="${rIdx}" data-f="note" /></td>
+                  <td class="num-col"><input type="number" min="0" step="${curr === 'USD' ? '10' : '100'}" value="${row.amount === 0 ? '' : row.amount}" placeholder="${curr === 'USD' ? 'USD' : 'TWD'}" data-scope="sections" data-s="${sIdx}" data-r="${rIdx}" data-f="amount" /></td>
+                  <td class="num-col" id="sav-twd-${rIdx}">$ 0</td>
+                  <td class="action-col"><button class="remove-btn" title="刪除此列" onclick="removeRow(${sIdx}, ${rIdx})">✕</button></td>
+                </tr>
+              `;
+              }).join('')}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4">${escapeHtml(sec.title.replace(/^.+、/, ''))}小計（TWD）</td>
+                <td class="num-col" id="subtotal-${sec.id}">$ 0</td>
+                <td class="action-col"></td>
+              </tr>
+            </tfoot>
+          `;
+        } else {
+          table.innerHTML = `
+            <thead>
+              <tr>
+                <th style="width: 35%;">項目名稱</th>
+                <th>機構 / 備註</th>
+                <th class="num-col" style="width: 200px;">金額 (TWD)</th>
+                <th class="action-col">刪除</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sec.rows.map((row, rIdx) => {
+                const dd = getDropdownConfig(sec.id);
+                const nameCell = dd
+                  ? `${buildOptionSelect(dd.options, dd.placeholder, row.name, 'sections', sIdx, rIdx)}${row.name === '__CUSTOM__'
+                      ? `<input type="text" class="custom-name-input" value="${escapeHtml(row.customName || '')}" placeholder="輸入自訂項目名稱" data-scope="sections" data-s="${sIdx}" data-r="${rIdx}" data-f="customName" />`
+                      : ''}`
+                  : `<input type="text" value="${escapeHtml(row.name)}" placeholder="輸入項目名稱" data-scope="sections" data-s="${sIdx}" data-r="${rIdx}" data-f="name" />`;
+                return `
+                <tr>
+                  <td>${nameCell}</td>
+                  <td><input type="text" value="${escapeHtml(row.note)}" placeholder="輸入機構或備註" data-scope="sections" data-s="${sIdx}" data-r="${rIdx}" data-f="note" /></td>
+                  <td class="num-col"><input type="number" min="0" step="100" value="${row.amount === 0 ? '' : row.amount}" placeholder="0" data-scope="sections" data-s="${sIdx}" data-r="${rIdx}" data-f="amount" /></td>
+                  <td class="action-col"><button class="remove-btn" title="刪除此列" onclick="removeRow(${sIdx}, ${rIdx})">✕</button></td>
+                </tr>
+              `;
+              }).join('')}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">${escapeHtml(sec.title.replace(/^.+、/, ''))}小計</td>
+                <td class="num-col" id="subtotal-${sec.id}">$ 0</td>
+                <td class="action-col"></td>
+              </tr>
+            </tfoot>
+          `;
+        }
+        card.appendChild(table);
+
+        const addBar = document.createElement('div');
+        addBar.className = 'add-row-bar';
+        addBar.innerHTML = `
+          <button onclick="addRow(${sIdx})">＋ 新增項目</button>
+          ${isStock ? `<span class="note-tip">提示：手動備用現價有填寫時會優先採用；USD 標的會自動乘上上方 USD/TWD 匯率換算台幣。</span>` : ''}
+        `;
+        card.appendChild(addBar);
+
+        container.appendChild(card);
+      });
+
+      // 取得目前選擇的收支統計起迄年月（查詢區間）與記帳年月（獨立填寫）
+      if (!state.cfStartYear) state.cfStartYear = state.cfYear || '2026';
+      if (!state.cfStartMonth) state.cfStartMonth = state.cfMonth || '12';
+      if (!state.cfEndYear) state.cfEndYear = state.cfStartYear;
+      if (!state.cfEndMonth) state.cfEndMonth = state.cfStartMonth;
+      if (!state.cfEditYear) state.cfEditYear = state.cfStartYear;
+      if (!state.cfEditMonth) state.cfEditMonth = state.cfStartMonth;
+      if (!state.cashflowByMonth) state.cashflowByMonth = {};
+
+      const sySel = document.getElementById('cfStartYear');
+      const smSel = document.getElementById('cfStartMonth');
+      const eySel = document.getElementById('cfEndYear');
+      const emSel = document.getElementById('cfEndMonth');
+      const editYSel = document.getElementById('cfEditYear');
+      const editMSel = document.getElementById('cfEditMonth');
+      if (sySel) sySel.value = state.cfStartYear;
+      if (smSel) smSel.value = state.cfStartMonth;
+      if (eySel) eySel.value = state.cfEndYear;
+      if (emSel) emSel.value = state.cfEndMonth;
+      if (editYSel) editYSel.value = state.cfEditYear;
+      if (editMSel) editMSel.value = state.cfEditMonth;
+
+      const editKey = `${state.cfEditYear}-${state.cfEditMonth}`;
+      const editBadge = document.getElementById('editTargetMonthBadge');
+      if (editBadge) editBadge.textContent = `目前編輯：${state.cfEditYear} 年 ${Number(state.cfEditMonth)} 月`;
+
+      const startStr = `${state.cfStartYear}-${state.cfStartMonth}`;
+      const endStr = `${state.cfEndYear}-${state.cfEndMonth}`;
+      const pBadge = document.getElementById('cfPeriodBadge');
+      if (pBadge) {
+        pBadge.textContent = startStr === endStr
+          ? `查詢區間：${state.cfStartYear}/${Number(state.cfStartMonth)}`
+          : `查詢區間：${state.cfStartYear}/${Number(state.cfStartMonth)} ～ ${state.cfEndYear}/${Number(state.cfEndMonth)}`;
+      }
+
+      // 若該月份尚未有資料，建立預設收支結構
+      if (!state.cashflowByMonth[editKey]) {
+        state.cashflowByMonth[editKey] = Array.isArray(state.cashflow) && Object.keys(state.cashflowByMonth).length === 0
+          ? JSON.parse(JSON.stringify(state.cashflow))
+          : JSON.parse(JSON.stringify(DEFAULT_DATA.cashflow));
+      }
+      state.cashflow = state.cashflowByMonth[editKey];
+      const cfContainer = document.getElementById('cashflowContainer');
+      cfContainer.innerHTML = '';
+
+      state.cashflow.forEach((sec, sIdx) => {
+        const card = document.createElement('div');
+        card.className = 'section-card';
+
+        const header = document.createElement('div');
+        header.className = 'section-header ' + sec.id;
+        header.innerHTML = `<h2>${escapeHtml(sec.title)}<span class="desc">${escapeHtml(sec.desc)}</span></h2>`;
+        card.appendChild(header);
+
+        const dd = getDropdownConfig(sec.id);
+        const table = document.createElement('table');
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th style="width: 35%;">項目名稱</th>
+              <th>機構 / 備註</th>
+              <th class="num-col" style="width: 200px;">金額 (TWD/月)</th>
+              <th class="action-col">刪除</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sec.rows.map((row, rIdx) => {
+              const nameCell = dd
+                ? `${buildOptionSelect(dd.options, dd.placeholder, row.name, 'cashflow', sIdx, rIdx)}${row.name === '__CUSTOM__'
+                    ? `<input type="text" class="custom-name-input" value="${escapeHtml(row.customName || '')}" placeholder="輸入自訂項目名稱" data-scope="cashflow" data-s="${sIdx}" data-r="${rIdx}" data-f="customName" />`
+                    : ''}`
+                : `<input type="text" value="${escapeHtml(row.name)}" placeholder="輸入項目名稱" data-scope="cashflow" data-s="${sIdx}" data-r="${rIdx}" data-f="name" />`;
+              return `
+                <tr>
+                  <td>${nameCell}</td>
+                  <td>${buildCashflowNoteSelect(row.name === '__CUSTOM__' ? (row.customName || '') : row.name, row.note || '', row.customNote || '', sIdx, rIdx)}</td>
+                  <td class="num-col"><input type="number" min="0" step="100" value="${row.amount === 0 ? '' : row.amount}" placeholder="0" data-scope="cashflow" data-s="${sIdx}" data-r="${rIdx}" data-f="amount" /></td>
+                  <td class="action-col"><button class="remove-btn" title="刪除此列" onclick="removeCashflowRow(${sIdx}, ${rIdx})">✕</button></td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2">${escapeHtml(sec.title.replace(/^.+、/, ''))}小計</td>
+              <td class="num-col" id="subtotal-cf-${sec.id}">$ 0</td>
+              <td class="action-col"></td>
+            </tr>
+          </tfoot>
+        `;
+        card.appendChild(table);
+
+        const addBar = document.createElement('div');
+        addBar.className = 'add-row-bar';
+        addBar.innerHTML = `<button onclick="addCashflowRow(${sIdx})">＋ 新增項目</button>`;
+        card.appendChild(addBar);
+
+        cfContainer.appendChild(card);
+      });
+
+      document.querySelectorAll('#sectionsContainer input, #sectionsContainer select, #cashflowContainer input, #cashflowContainer select').forEach(el => {
+        const eventName = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(eventName, (e) => {
+          const scope = e.target.dataset.scope || 'sections';
+          const s = Number(e.target.dataset.s);
+          const r = Number(e.target.dataset.r);
+          const f = e.target.dataset.f;
+          const targetList = scope === 'cashflow' ? state.cashflow : state.sections;
+          const row = targetList[s].rows[r];
+
+          if (['amount', 'shares', 'costPrice', 'manualPrice'].includes(f)) {
+            row[f] = parseFloat(e.target.value) || 0;
+          } else {
+            row[f] = e.target.value;
+          }
+          if (f === 'name' && e.target.value.includes('美元')) {
+            row.currency = 'USD';
+          }
+          if (scope === 'cashflow' && f === 'name') {
+            row.note = '';
+            row.customNote = '';
+          }
+          saveState();
+          if (e.target.tagName === 'SELECT') render();
+          else updateTotals();
+        });
+      });
+
+      updateTotals();
+    }
+
+    function updateTotals() {
+      const fx = Number(state.usdFx) || 32.5;
+      const totals = { stock: 0, cash: 0, savings: 0 };
+      let stockTotalCost = 0;
+      let stockTotalPnl = 0;
+      let stockCostForPnl = 0;
+      const stockSlicesMap = new Map();
+
+      state.sections.forEach(sec => {
+        if (sec.id === 'stock') {
+          sec.rows.forEach((r, rIdx) => {
+            const cat = findCatalogItem(r.name);
+            const rate = (cat && cat.currency === 'USD') ? fx : 1;
+            const shares = Number(r.shares) || 0;
+            const cost = Number(r.costPrice) || 0;
+            const price = (Number(r.manualPrice) > 0) ? Number(r.manualPrice) : (Number(r.sheetPrice) || 0);
+
+            const mv = shares * price * rate;
+            totals.stock += mv;
+
+            if (mv > 0) {
+              const label = r.name || '未命名標的';
+              stockSlicesMap.set(label, (stockSlicesMap.get(label) || 0) + mv);
+            }
+
+            const mvEl = document.getElementById('mv-' + rIdx);
+            if (mvEl) mvEl.textContent = formatCurrency(mv);
+
+            const pnlEl = document.getElementById('pnl-' + rIdx);
+            if (pnlEl) {
+              if (shares > 0 && cost > 0 && price > 0) {
+                const totalCost = shares * cost * rate;
+                const pnl = mv - totalCost;
+                const pct = (pnl / totalCost) * 100;
+                stockTotalCost += totalCost;
+                stockCostForPnl += totalCost;
+                stockTotalPnl += pnl;
+
+                pnlEl.className = 'num-col pnl-cell ' + (pnl > 0 ? 'is-gain' : pnl < 0 ? 'is-loss' : 'is-flat');
+                pnlEl.innerHTML = `${formatCurrency(pnl, true)}<span class="pnl-pct">${pnl > 0 ? '+' : ''}${pct.toFixed(2)}%</span>`;
+              } else {
+                pnlEl.className = 'num-col pnl-cell is-flat';
+                pnlEl.textContent = '—';
+              }
+            }
+          });
+        } else if (sec.id === 'savings') {
+          let sub = 0;
+          sec.rows.forEach((r, rIdx) => {
+            const curr = r.currency || (r.name && r.name.includes('美元') ? 'USD' : 'TWD');
+            const twd = (Number(r.amount) || 0) * (curr === 'USD' ? fx : 1);
+            sub += twd;
+            const twdEl = document.getElementById('sav-twd-' + rIdx);
+            if (twdEl) twdEl.textContent = formatCurrency(twd);
+          });
+          totals.savings = sub;
+          const subEl = document.getElementById('subtotal-savings');
+          if (subEl) subEl.textContent = formatCurrency(sub);
+        } else {
+          const sub = sec.rows.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+          totals[sec.id] = sub;
+          const subEl = document.getElementById('subtotal-' + sec.id);
+          if (subEl) subEl.textContent = formatCurrency(sub);
+        }
+      });
+
+      const grandTotal = totals.stock + totals.cash + totals.savings;
+      document.getElementById('subtotal-stock').textContent = formatCurrency(totals.stock);
+      document.getElementById('stock-total-cost').textContent = formatCurrency(stockTotalCost);
+      document.getElementById('card-stock').textContent = formatCurrency(totals.stock);
+      document.getElementById('card-cash').textContent = formatCurrency(totals.cash);
+      document.getElementById('card-savings').textContent = formatCurrency(totals.savings);
+      document.getElementById('grandTotal').textContent = formatCurrency(grandTotal);
+
+      const totalPnlPct = stockCostForPnl > 0 ? (stockTotalPnl / stockCostForPnl) * 100 : 0;
+      const pnlClass = stockTotalPnl > 0 ? 'is-gain' : stockTotalPnl < 0 ? 'is-loss' : 'is-flat';
+
+      const subPnlEl = document.getElementById('subtotal-stock-pnl');
+      subPnlEl.className = 'num-col pnl-cell ' + pnlClass;
+      subPnlEl.innerHTML = stockCostForPnl > 0
+        ? `${formatCurrency(stockTotalPnl, true)}<span class="pnl-pct">${stockTotalPnl > 0 ? '+' : ''}${totalPnlPct.toFixed(2)}%</span>`
+        : '—';
+
+      const pnlCard = document.getElementById('pnl-card');
+      pnlCard.className = 'summary-card pnl ' + (stockTotalPnl > 0 ? 'is-gain' : stockTotalPnl < 0 ? 'is-loss' : '');
+      document.getElementById('card-pnl').textContent = formatCurrency(stockTotalPnl, true);
+      document.getElementById('pct-pnl').textContent = stockCostForPnl > 0
+        ? `${stockTotalPnl > 0 ? '+' : ''}${totalPnlPct.toFixed(2)}%`
+        : '0.0%';
+
+      ['stock', 'cash', 'savings'].forEach(key => {
+        const pct = grandTotal > 0 ? ((totals[key] / grandTotal) * 100) : 0;
+        const pctEl = document.getElementById('pct-' + key);
+        const barEl = document.getElementById('bar-' + key);
+        if (pctEl) pctEl.textContent = pct.toFixed(1) + '%';
+        if (barEl) barEl.style.width = pct + '%';
+      });
+
+      const ratioText = document.getElementById('ratioText');
+      if (grandTotal > 0) {
+        const sP = ((totals.stock / grandTotal) * 100).toFixed(1);
+        const cP = ((totals.cash / grandTotal) * 100).toFixed(1);
+        const vP = ((totals.savings / grandTotal) * 100).toFixed(1);
+        ratioText.textContent = `股票 ${sP}% ／ 現金 ${cP}% ／ 儲蓄 ${vP}%`;
+      } else {
+        ratioText.textContent = '尚未輸入金額';
+      }
+
+
+      // 更新每 100 萬資產里程碑
+      const STEP = 1000000;
+      const safeTotal = Math.max(0, grandTotal);
+      const level = Math.floor(safeTotal / STEP);
+      const remainder = safeTotal % STEP;
+      const progressPct = (remainder / STEP) * 100;
+      const nextTarget = (level + 1) * STEP;
+      const remainAmount = nextTarget - safeTotal;
+
+      document.getElementById('milestoneSummary').innerHTML =
+        `已達成 <strong>${level}</strong> 階（${level * 100} 萬）· 距下一里程碑 <strong>${(level + 1) * 100} 萬</strong> 還差 ${formatCurrency(remainAmount)}`;
+      document.getElementById('milestoneFill').style.width = `${progressPct.toFixed(1)}%`;
+
+      const maxBadgeLevel = Math.max(5, level + 2);
+      let badgesHtml = '';
+      for (let m = 1; m <= maxBadgeLevel; m++) {
+        const cls = m <= level ? 'done' : (m === level + 1 ? 'current' : '');
+        const icon = m <= level ? '✓ ' : (m === level + 1 ? '◎ ' : '');
+        badgesHtml += `<span class="milestone-chip ${cls}">${icon}${m * 100} 萬</span>`;
+      }
+      document.getElementById('milestoneBadges').innerHTML = badgesHtml;
+
+      // 更新當前編輯月份的小計
+      if (Array.isArray(state.cashflow)) {
+        state.cashflow.forEach(sec => {
+          const sub = sec.rows.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+          const subEl = document.getElementById('subtotal-cf-' + sec.id);
+          if (subEl) subEl.textContent = formatCurrency(sub);
+        });
+      }
+
+      // 依所選起迄年月加總區間收入與支出
+      let monthlyIncome = 0;
+      let monthlyExpense = 0;
+      const sVal = Number(`${state.cfStartYear || '2026'}${state.cfStartMonth || '12'}`);
+      const eVal = Number(`${state.cfEndYear || '2026'}${state.cfEndMonth || '12'}`);
+      const minVal = Math.min(sVal, eVal);
+      const maxVal = Math.max(sVal, eVal);
+      let monthCount = 0;
+
+      if (state.cashflowByMonth) {
+        Object.entries(state.cashflowByMonth).forEach(([key, cfArr]) => {
+          const kVal = Number(key.replace('-', ''));
+          if (kVal >= minVal && kVal <= maxVal && Array.isArray(cfArr)) {
+            monthCount++;
+            cfArr.forEach(sec => {
+              const sub = sec.rows.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+              if (sec.id === 'income') monthlyIncome += sub;
+              if (sec.id === 'expense') monthlyExpense += sub;
+            });
+          }
+        });
+      }
+      const monthlyNet = monthlyIncome - monthlyExpense;
+      const saveRate = monthlyIncome > 0 ? ((monthlyNet / monthlyIncome) * 100) : 0;
+      const isSingle = minVal === maxVal;
+      const incLbl = document.getElementById('cf-income-label');
+      const expLbl = document.getElementById('cf-expense-label');
+      const netLbl = document.getElementById('cf-net-label');
+      if (incLbl) incLbl.textContent = isSingle ? '本月收入合計' : `區間收入合計（含 ${monthCount} 個有紀錄月）`;
+      if (expLbl) expLbl.textContent = isSingle ? '本月支出合計' : `區間支出合計（含 ${monthCount} 個有紀錄月）`;
+      if (netLbl) netLbl.textContent = isSingle ? '本月結餘' : '區間結餘';
+
+      document.getElementById('cf-income').textContent = formatCurrency(monthlyIncome);
+      document.getElementById('cf-expense').textContent = formatCurrency(monthlyExpense);
+      const netEl = document.getElementById('cf-net');
+      netEl.textContent = formatCurrency(monthlyNet, true);
+      const netCard = document.getElementById('cf-net-card');
+      netCard.className = 'cf-card net ' + (monthlyNet >= 0 ? 'pos' : 'neg');
+      document.getElementById('cf-save-rate').textContent = `儲蓄率 ${saveRate.toFixed(1)}%`;
+
+      // 更新「總資產配置圓餅圖」
+      renderDonutChart({
+        svgId: 'assetPieSvg',
+        legendId: 'assetPieLegend',
+        centerLabelId: 'assetCenterLabel',
+        centerValueId: 'assetCenterValue',
+        defaultLabel: '總資產',
+        items: [
+          { label: '股票資產', shortLabel: '股票', value: totals.stock, color: '#2563eb' },
+          { label: '現金資產', shortLabel: '現金', value: totals.cash, color: '#0d9488' },
+          { label: '儲蓄資產', shortLabel: '儲蓄', value: totals.savings, color: '#d97706' }
+        ]
+      });
+
+      // 更新「股票持股佔比圓餅圖」
+      const sortedStocks = Array.from(stockSlicesMap.entries())
+        .sort((a, b) => b[1] - a[1])
+        .map(([label, value], idx) => ({
+          label,
+          shortLabel: label.split(' ')[0],
+          value,
+          color: STOCK_PIE_COLORS[idx % STOCK_PIE_COLORS.length]
+        }));
+
+      document.getElementById('stockRatioSub').textContent = sortedStocks.length > 0
+        ? `共 ${sortedStocks.length} 檔有市值持股`
+        : '依台幣市值計算';
+
+      renderDonutChart({
+        svgId: 'stockPieSvg',
+        legendId: 'stockPieLegend',
+        centerLabelId: 'stockCenterLabel',
+        centerValueId: 'stockCenterValue',
+        defaultLabel: '股票市值',
+        items: sortedStocks
+      });
+
+      updateDrawdownTracker();
+      updateLoanStressTracker(false);
+    }
+
+    function getAsset0050Info() {
+      const stockSec = state.sections.find(s => s.id === 'stock');
+      if (!stockSec) return { shares: 0, price: 0 };
+      const row = stockSec.rows.find(r => String(r.name || '').includes('0050'));
+      if (!row) return { shares: 0, price: 0 };
+      const shares = Number(row.shares) || 0;
+      const price = (Number(row.manualPrice) > 0) ? Number(row.manualPrice) : (Number(row.sheetPrice) || 0);
+      return { shares, price };
+    }
+
+    function ensureDrawdownState() {
+      if (!state.dd0050) {
+        const assetInfo = getAsset0050Info();
+        state.dd0050 = {
+          currentPrice: assetInfo.price || 0,
+          peakPrice: 120.80,
+          shares: assetInfo.shares || 1000
+        };
+      }
+    }
+
+    function syncDdFromAsset() {
+      ensureDrawdownState();
+      const info = getAsset0050Info();
+      state.dd0050.shares = info.shares;
+      if (info.price > 0) state.dd0050.currentPrice = info.price;
+      saveState();
+      updateDrawdownTracker(true);
+      showToast('已連動股票資產 0050 資料');
+    }
+
+    function setDdPeakPreset(peak, btnEl) {
+      ensureDrawdownState();
+      state.dd0050.peakPrice = peak;
+      document.querySelectorAll('.dd-preset-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      saveState();
+      updateDrawdownTracker(true);
+    }
+
+    function updateDrawdownTracker(forceSyncInputs = false) {
+      ensureDrawdownState();
+      const curInput = document.getElementById('ddCurrentPrice');
+      const peakInput = document.getElementById('ddPeakPrice');
+      const shrInput = document.getElementById('ddShares');
+      if (!curInput || !peakInput || !shrInput) return;
+
+      if (forceSyncInputs || document.activeElement !== curInput) {
+        curInput.value = state.dd0050.currentPrice || '';
+      }
+      if (forceSyncInputs || document.activeElement !== peakInput) {
+        peakInput.value = state.dd0050.peakPrice || '';
+      }
+      if (forceSyncInputs || document.activeElement !== shrInput) {
+        shrInput.value = state.dd0050.shares || '';
+      }
+
+      const curPrice = Number(state.dd0050.currentPrice) || 0;
+      const peakPrice = Number(state.dd0050.peakPrice) || 0;
+      const shares = Number(state.dd0050.shares) || 0;
+
+      const currentMv = shares * curPrice;
+      const peakMv = shares * peakPrice;
+      const diffMv = currentMv - peakMv;
+      const diffPct = peakPrice > 0 ? ((curPrice - peakPrice) / peakPrice) * 100 : 0;
+      const recoveryPct = curPrice > 0 && peakPrice > 0 ? ((peakPrice - curPrice) / curPrice) * 100 : 0;
+      const priceGap = peakPrice - curPrice;
+      const ratioPct = peakPrice > 0 ? Math.max(0, Math.min(100, (curPrice / peakPrice) * 100)) : 0;
+
+      document.getElementById('ddCurrentMv').textContent = formatCurrency(currentMv);
+      document.getElementById('ddSharesInfo').textContent = `持有 ${shares.toLocaleString('zh-TW')} 股 · 現價 ${curPrice || '—'} 元`;
+      document.getElementById('ddPeakMv').textContent = formatCurrency(peakMv);
+      document.getElementById('ddPeakPriceInfo').textContent = `前高 ${peakPrice ? peakPrice.toFixed(2) : '—'} 元`;
+
+      const diffEl = document.getElementById('ddDiffMv');
+      diffEl.textContent = formatCurrency(diffMv, true);
+      diffEl.className = 'val ' + (diffMv > 0 ? 'is-gain' : diffMv < 0 ? 'is-loss' : 'is-flat');
+
+      const diffPctEl = document.getElementById('ddDiffPct');
+      diffPctEl.textContent = peakPrice > 0 ? `相對前高 ${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(2)}%` : '請設定前高';
+
+      const recEl = document.getElementById('ddRecoveryPct');
+      if (curPrice > 0 && peakPrice > curPrice) {
+        recEl.textContent = `+${recoveryPct.toFixed(2)}%`;
+        recEl.className = 'val is-gain';
+      } else if (curPrice >= peakPrice && curPrice > 0) {
+        recEl.textContent = '已創高';
+        recEl.className = 'val is-gain';
+      } else {
+        recEl.textContent = '—';
+        recEl.className = 'val is-flat';
+      }
+      document.getElementById('ddPriceGap').textContent = peakPrice > 0 ? `價差 ${priceGap >= 0 ? '-' : '+'}${Math.abs(priceGap).toFixed(2)} 元` : '—';
+
+      const badge = document.getElementById('ddBadge');
+      if (peakPrice > 0) {
+        badge.textContent = diffPct < 0 ? `距離前高 ${diffPct.toFixed(2)}%` : `超越前高 +${diffPct.toFixed(2)}%`;
+      } else {
+        badge.textContent = '請設定前高';
+      }
+
+      document.getElementById('ddBarPctText').textContent = `目前為前高的 ${ratioPct.toFixed(1)}%`;
+      document.getElementById('ddBarPeakText').textContent = `前高 ${peakPrice ? peakPrice.toFixed(2) : '—'} 元`;
+      document.getElementById('ddFill').style.width = `${ratioPct.toFixed(1)}%`;
+    }
+
+    function addCashflowRow(sIdx) {
+      state.cashflow[sIdx].rows.push({ name: '', customName: '', note: '', amount: 0 });
+      saveState();
+      render();
+    }
+
+    function removeCashflowRow(sIdx, rIdx) {
+      state.cashflow[sIdx].rows.splice(rIdx, 1);
+      saveState();
+      render();
+    }
+
+    function addRow(sIdx) {
+      const isStock = state.sections[sIdx].id === 'stock';
+      const secId = state.sections[sIdx].id;
+      const hasDropdown = secId === 'cash' || secId === 'savings';
+      state.sections[sIdx].rows.push(
+        isStock
+          ? { name: '', shares: 0, costPrice: 0, sheetPrice: 0, manualPrice: 0, source: '' }
+          : hasDropdown
+            ? { name: '', customName: '', currency: secId === 'savings' ? 'TWD' : undefined, note: '', amount: 0 }
+            : { name: '', note: '', amount: 0 }
+      );
+      saveState();
+      render();
+    }
+
+    function removeRow(sIdx, rIdx) {
+      state.sections[sIdx].rows.splice(rIdx, 1);
+      saveState();
+      render();
+    }
+
+    function resetData() {
+      if (!confirm('確定要清空所有輸入的資料並恢復預設項目嗎？')) return;
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveState();
+      render();
+      showToast('已清空重置');
+    }
+
+    function exportCSV() {
+      const lines = ['類別,項目/標的,幣別,股數,成本均價,Sheets現價,手動備用現價,金額/總市值(TWD),備註'];
+      state.sections.forEach(sec => {
+        const cleanTitle = sec.title.replace(/^.+、/, '');
+        sec.rows.forEach(r => {
+          if (sec.id === 'stock') {
+            const cat = findCatalogItem(r.name);
+            const curr = cat ? cat.currency : 'TWD';
+            const rate = curr === 'USD' ? (Number(state.usdFx) || 32.5) : 1;
+            const price = (Number(r.manualPrice) > 0) ? Number(r.manualPrice) : (Number(r.sheetPrice) || 0);
+            const mv = Math.round((Number(r.shares) || 0) * price * rate);
+            const vals = [cleanTitle, r.name, curr, r.shares || 0, r.costPrice || 0, r.sheetPrice || 0, r.manualPrice || 0, mv, r.source || '']
+              .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`);
+            lines.push(vals.join(','));
+          } else {
+            const cashName = ((sec.id === 'cash' || sec.id === 'savings') && r.name === '__CUSTOM__') ? (r.customName || '其他自訂項目') : r.name;
+            const vals = [cleanTitle, cashName, 'TWD', '', '', '', '', r.amount || 0, r.note || '']
+              .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`);
+            lines.push(vals.join(','));
+          }
+        });
+      });
+      if (Array.isArray(state.cashflow)) {
+        state.cashflow.forEach(sec => {
+          const cleanTitle = sec.title.replace(/^.+、/, '');
+          sec.rows.forEach(r => {
+            const itemName = r.name === '__CUSTOM__' ? (r.customName || '其他自訂項目') : r.name;
+            const noteText = r.note === '__CUSTOM_NOTE__' ? (r.customNote || '') : (r.note || '');
+            const vals = [cleanTitle, itemName, 'TWD', '', '', '', '', r.amount || 0, noteText]
+              .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`);
+            lines.push(vals.join(','));
+          });
+        });
+      }
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `個人資產統計_v19_${state.snapshotDate || 'export'}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('已匯出 CSV 檔案');
+    }
+
+    function triggerImportCSV() {
+      const input = document.getElementById('importCsvInput');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+      const cleanText = text.replace(/^\uFEFF/, '');
+      for (let i = 0; i < cleanText.length; i++) {
+        const c = cleanText[i];
+        const next = cleanText[i + 1];
+        if (inQuotes) {
+          if (c === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (c === '"') {
+            inQuotes = false;
+          } else {
+            field += c;
+          }
+        } else {
+          if (c === '"') {
+            inQuotes = true;
+          } else if (c === ',') {
+            row.push(field);
+            field = '';
+          } else if (c === '\r' && next === '\n') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (c === '\n' || c === '\r') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += c;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+      return rows.filter(r => r.some(cell => String(cell).trim() !== ''));
+    }
+
+    function handleImportCSVFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const text = e.target.result || '';
+          const rows = parseCSV(text);
+          if (rows.length < 2) {
+            showToast('CSV 內容為空或格式不正確');
+            return;
+          }
+
+          const newStock = [];
+          const newCash = [];
+          const newSavings = [];
+          const newIncome = [];
+          const newExpense = [];
+
+          // 從第 2 列開始讀取（略過標題列）
+          for (let i = 1; i < rows.length; i++) {
+            const cols = rows[i];
+            const cat = String(cols[0] || '').trim();
+            const name = String(cols[1] || '').trim();
+            const curr = String(cols[2] || 'TWD').trim().toUpperCase() === 'USD' ? 'USD' : 'TWD';
+            const shares = parseFloat(cols[3]) || 0;
+            const costPrice = parseFloat(cols[4]) || 0;
+            const sheetPrice = parseFloat(cols[5]) || 0;
+            const manualPrice = parseFloat(cols[6]) || 0;
+            const amount = parseFloat(cols[7]) || 0;
+            const note = String(cols[8] || '').trim();
+
+            if (!cat && !name) continue;
+
+            if (cat.includes('股票')) {
+              newStock.push({
+                name,
+                shares,
+                costPrice,
+                sheetPrice,
+                manualPrice,
+                source: note || (sheetPrice > 0 ? 'CSV匯入' : '')
+              });
+            } else if (cat.includes('現金')) {
+              const allCashOpts = CASH_OPTIONS.flatMap(g => g.items);
+              const isPreset = allCashOpts.includes(name);
+              newCash.push({
+                name: isPreset ? name : '__CUSTOM__',
+                customName: isPreset ? '' : name,
+                note,
+                amount
+              });
+            } else if (cat.includes('儲蓄')) {
+              const allSavOpts = SAVINGS_OPTIONS.flatMap(g => g.items);
+              const isPreset = allSavOpts.includes(name);
+              newSavings.push({
+                name: isPreset ? name : '__CUSTOM__',
+                customName: isPreset ? '' : name,
+                currency: curr,
+                note,
+                amount
+              });
+            } else if (cat.includes('收入')) {
+              const allIncOpts = INCOME_OPTIONS.flatMap(g => g.items);
+              const isPreset = allIncOpts.includes(name);
+              const noteOpts = CASHFLOW_NOTE_OPTIONS[name] || DEFAULT_NOTE_OPTIONS;
+              const isPresetNote = !note || noteOpts.includes(note);
+              newIncome.push({
+                name: isPreset ? name : '__CUSTOM__',
+                customName: isPreset ? '' : name,
+                note: isPresetNote ? note : '__CUSTOM_NOTE__',
+                customNote: isPresetNote ? '' : note,
+                amount
+              });
+            } else if (cat.includes('支出')) {
+              const allExpOpts = EXPENSE_OPTIONS.flatMap(g => g.items);
+              const isPreset = allExpOpts.includes(name);
+              const noteOpts = CASHFLOW_NOTE_OPTIONS[name] || DEFAULT_NOTE_OPTIONS;
+              const isPresetNote = !note || noteOpts.includes(note);
+              newExpense.push({
+                name: isPreset ? name : '__CUSTOM__',
+                customName: isPreset ? '' : name,
+                note: isPresetNote ? note : '__CUSTOM_NOTE__',
+                customNote: isPresetNote ? '' : note,
+                amount
+              });
+            }
+          }
+
+          if (newStock.length === 0 && newCash.length === 0 && newSavings.length === 0 && newIncome.length === 0 && newExpense.length === 0) {
+            showToast('未辨識出可匯入的資料，請確認使用本表匯出的 CSV 格式');
+            return;
+          }
+
+          const stockSec = state.sections.find(s => s.id === 'stock');
+          const cashSec = state.sections.find(s => s.id === 'cash');
+          const savSec = state.sections.find(s => s.id === 'savings');
+          if (stockSec && newStock.length > 0) stockSec.rows = newStock;
+          if (cashSec && newCash.length > 0) cashSec.rows = newCash;
+          if (savSec && newSavings.length > 0) savSec.rows = newSavings;
+
+          const editKey = `${state.cfEditYear || '2026'}-${state.cfEditMonth || '12'}`;
+          if (!state.cashflowByMonth) state.cashflowByMonth = {};
+          if (!state.cashflowByMonth[editKey]) {
+            state.cashflowByMonth[editKey] = JSON.parse(JSON.stringify(DEFAULT_DATA.cashflow));
+          }
+          const incSec = state.cashflowByMonth[editKey].find(s => s.id === 'income');
+          const expSec = state.cashflowByMonth[editKey].find(s => s.id === 'expense');
+          if (incSec && newIncome.length > 0) incSec.rows = newIncome;
+          if (expSec && newExpense.length > 0) expSec.rows = newExpense;
+          state.cashflow = state.cashflowByMonth[editKey];
+
+          saveState();
+          render();
+          const totalCount = newStock.length + newCash.length + newSavings.length + newIncome.length + newExpense.length;
+          showToast(`成功匯入 ${totalCount} 筆資料`);
+        } catch (err) {
+          showToast('匯入失敗，請檢查 CSV 檔案格式');
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    document.getElementById('importCsvInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) handleImportCSVFile(file);
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    document.getElementById('sheetInput').addEventListener('change', (e) => {
+      state.sheetInput = e.target.value.trim();
+      saveState();
+    });
+    document.getElementById('usdFx').addEventListener('input', (e) => {
+      state.usdFx = parseFloat(e.target.value) || 32.5;
+      saveState();
+      updateTotals();
+    });
+    document.getElementById('snapshotDate').addEventListener('change', (e) => {
+      state.snapshotDate = e.target.value;
+      saveState();
+    });
+
+    // 日間 / 夜間模式切換
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) btn.textContent = theme === 'dark' ? '☀️ 日間模式' : '🌙 夜間模式';
+    }
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('asset_tracker_theme', next);
+      applyTheme(next);
+    }
+
+    // 資產區 / 收入與支出區切換
+    function switchZone(zone) {
+      const aZone = document.getElementById('assetZone');
+      const cZone = document.getElementById('cashflowZone');
+      const dZone = document.getElementById('drawdownZone');
+      const aBtn = document.getElementById('tabAssetBtn');
+      const cBtn = document.getElementById('tabCashflowBtn');
+      const dBtn = document.getElementById('tabDrawdownBtn');
+
+      aZone.classList.add('hidden');
+      cZone.classList.add('hidden');
+      if (dZone) dZone.classList.add('hidden');
+      const lZone = document.getElementById('loanStressZone');
+      const lBtn = document.getElementById('tabLoanStressBtn');
+      if (lZone) lZone.classList.add('hidden');
+      if (lBtn) lBtn.classList.remove('active');
+      aBtn.classList.remove('active');
+      cBtn.classList.remove('active');
+      if (dBtn) dBtn.classList.remove('active');
+
+      if (zone === 'cashflow') {
+        cZone.classList.remove('hidden');
+        cBtn.classList.add('active');
+      } else if (zone === 'drawdown') {
+        if (dZone) dZone.classList.remove('hidden');
+        if (dBtn) dBtn.classList.add('active');
+        updateDrawdownTracker();
+      } else if (zone === 'loanStress') {
+        const lZone = document.getElementById('loanStressZone');
+        const lBtn = document.getElementById('tabLoanStressBtn');
+        if (lZone) lZone.classList.remove('hidden');
+        if (lBtn) lBtn.classList.add('active');
+        updateLoanStressTracker(true);
+      } else {
+        aZone.classList.remove('hidden');
+        aBtn.classList.add('active');
+      }
+      state.activeZone = zone;
+      saveState();
+    }
+
+    function setCfQuickRange(mode) {
+      if (mode === 'thisMonth') {
+        state.cfEndYear = state.cfStartYear;
+        state.cfEndMonth = state.cfStartMonth;
+      } else if (mode === 'thisYear') {
+        state.cfStartMonth = '01';
+        state.cfEndYear = state.cfStartYear;
+        state.cfEndMonth = '12';
+      }
+      saveState();
+      render();
+    }
+
+    ['cfStartYear', 'cfStartMonth', 'cfEndYear', 'cfEndMonth', 'cfEditYear', 'cfEditMonth'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('change', (e) => {
+          state[id] = e.target.value;
+          saveState();
+          render();
+        });
+      }
+    });
+
+
+    function ensureLoanStressState() {
+      if (!state.loanStress || typeof state.loanStress.mainLoan === 'undefined') {
+        state.loanStress = {
+          monthlyIncome: 75000,
+          mainLoan: 11535,
+          smallLoan1: 3000,
+          smallLoan2: 6260,
+          newLoan: 3000,
+          housing: 15000,
+          living: 18000,
+          loanCollapsed: false,
+          livingCollapsed: false
+        };
+      }
+    }
+
+    function resetLsDemo() {
+      state.loanStress = {
+        monthlyIncome: 75000,
+        mainLoan: 11535,
+        smallLoan1: 3000,
+        smallLoan2: 6260,
+        newLoan: 3000,
+        housing: 15000,
+        living: 18000,
+        loanCollapsed: false,
+        livingCollapsed: false
+      };
+      saveState();
+      updateLoanStressTracker(true);
+      showToast('已填入截圖範例數值');
+    }
+
+    function syncLsFromCashflow() {
+      ensureLoanStressState();
+      const sVal = Number(`${state.cfStartYear || '2026'}${state.cfStartMonth || '12'}`);
+      const eVal = Number(`${state.cfEndYear || '2026'}${state.cfEndMonth || '12'}`);
+      const minVal = Math.min(sVal, eVal);
+      const maxVal = Math.max(sVal, eVal);
+      let inc = 0, exp = 0, cnt = 0;
+      if (state.cashflowByMonth) {
+        Object.entries(state.cashflowByMonth).forEach(([k, arr]) => {
+          const kv = Number(k.replace('-', ''));
+          if (kv >= minVal && kv <= maxVal && Array.isArray(arr)) {
+            cnt++;
+            arr.forEach(sec => {
+              const sub = sec.rows.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+              if (sec.id === 'income') inc += sub;
+              if (sec.id === 'expense') exp += sub;
+            });
+          }
+        });
+      }
+      if (cnt > 0) {
+        state.loanStress.monthlyIncome = Math.round(inc / cnt);
+        state.loanStress.living = Math.round(exp / cnt);
+        saveState();
+        updateLoanStressTracker(true);
+        showToast('已同步收支區月均收支');
+      } else {
+        showToast('目前查詢區間尚無收支紀錄');
+      }
+    }
+
+    function toggleLsGroup(group) {
+      ensureLoanStressState();
+      if (group === 'loan') state.loanStress.loanCollapsed = !state.loanStress.loanCollapsed;
+      if (group === 'living') state.loanStress.livingCollapsed = !state.loanStress.livingCollapsed;
+      saveState();
+      updateLoanStressTracker(true);
+    }
+
+    function evaluateStressLight(remRatePct, dsrPct, remaining) {
+      if (remaining < 0 || remRatePct < 10 || dsrPct > 45) {
+        return { cls: 'ls-light-danger', text: '紅燈 · 壓力偏緊', reason: '剩餘現金流低或貸款佔比偏高，建議縮減新增貸款或拉長還款期' };
+      }
+      if (remRatePct < 20 || dsrPct > 35) {
+        return { cls: 'ls-light-warn', text: '黃燈 · 中等留意', reason: '現金流尚可但緩衝有限，建議保留至少 6 個月緊急預備金' };
+      }
+      return { cls: 'ls-light-ok', text: '綠燈 · 壓力低', reason: '現金流剩餘率充足且貸款負擔可控' };
+    }
+
+    function updateLoanStressTracker(forceSyncInputs = false) {
+      ensureLoanStressState();
+      const ls = state.loanStress;
+      const pairs = [
+        ['lsMonthlyIncome', null, 'monthlyIncome'],
+        ['lsMainLoan', 'lsRangeMainLoan', 'mainLoan'],
+        ['lsSmallLoan1', 'lsRangeSmallLoan1', 'smallLoan1'],
+        ['lsSmallLoan2', 'lsRangeSmallLoan2', 'smallLoan2'],
+        ['lsNewLoan', 'lsRangeNewLoan', 'newLoan'],
+        ['lsHousing', 'lsRangeHousing', 'housing'],
+        ['lsLiving', 'lsRangeLiving', 'living']
+      ];
+      pairs.forEach(([numId, rngId, key]) => {
+        const numEl = document.getElementById(numId);
+        const rngEl = rngId ? document.getElementById(rngId) : null;
+        if (numEl && (forceSyncInputs || document.activeElement !== numEl)) {
+          numEl.value = ls[key] ?? 0;
+        }
+        if (rngEl && (forceSyncInputs || document.activeElement !== rngEl)) {
+          rngEl.value = Math.min(Number(rngEl.max) || 80000, Number(ls[key]) || 0);
+        }
+      });
+
+      const loanSum = (Number(ls.mainLoan) || 0) + (Number(ls.smallLoan1) || 0) + (Number(ls.smallLoan2) || 0) + (Number(ls.newLoan) || 0);
+      const livingSum = (Number(ls.housing) || 0) + (Number(ls.living) || 0);
+      const totalOut = loanSum + livingSum;
+      const income = Number(ls.monthlyIncome) || 0;
+      const remaining = income - totalOut;
+      const remRate = income > 0 ? (remaining / income) * 100 : 0;
+      const dsrPct = income > 0 ? (loanSum / income) * 100 : 0;
+
+      const loanShare = totalOut > 0 ? (loanSum / totalOut) * 100 : 0;
+      const livingShare = totalOut > 0 ? (livingSum / totalOut) * 100 : 0;
+
+      const totalOutEl = document.getElementById('lsTotalOut');
+      if (!totalOutEl) return;
+
+      totalOutEl.textContent = formatCurrency(totalOut);
+      const remEl = document.getElementById('lsRemaining');
+      remEl.textContent = formatCurrency(remaining);
+      remEl.className = 'val ' + (remaining >= 0 ? 'pos' : 'neg');
+
+      const rateEl = document.getElementById('lsRemainingRate');
+      rateEl.textContent = `${Math.round(remRate)}%`;
+      rateEl.className = 'val ' + (remaining >= 0 ? 'pos' : 'neg');
+
+      document.getElementById('lsDistLoan').style.width = `${loanShare.toFixed(1)}%`;
+      document.getElementById('lsDistLiving').style.width = `${livingShare.toFixed(1)}%`;
+
+      document.getElementById('lsLoanPct').textContent = `${Math.round(loanShare)}%`;
+      document.getElementById('lsLoanSubtotal').textContent = formatCurrency(loanSum);
+      document.getElementById('lsLivingPct').textContent = `${Math.round(livingShare)}%`;
+      document.getElementById('lsLivingSubtotal').textContent = formatCurrency(livingSum);
+
+      const loanGrid = document.getElementById('lsLoanGrid');
+      const livingGrid = document.getElementById('lsLivingGrid');
+      if (loanGrid) loanGrid.classList.toggle('collapsed', !!ls.loanCollapsed);
+      if (livingGrid) livingGrid.classList.toggle('collapsed', !!ls.livingCollapsed);
+      const lCaret = document.getElementById('lsLoanCaret');
+      const vCaret = document.getElementById('lsLivingCaret');
+      if (lCaret) lCaret.textContent = ls.loanCollapsed ? '⌄' : '⌃';
+      if (vCaret) vCaret.textContent = ls.livingCollapsed ? '⌄' : '⌃';
+
+      const fmtLbl = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = formatCurrency(v); };
+      fmtLbl('lsLblMainLoan', ls.mainLoan);
+      fmtLbl('lsLblSmallLoan1', ls.smallLoan1);
+      fmtLbl('lsLblSmallLoan2', ls.smallLoan2);
+      fmtLbl('lsLblNewLoan', ls.newLoan);
+      fmtLbl('lsLblHousing', ls.housing);
+      fmtLbl('lsLblLiving', ls.living);
+
+      const cashSec = state.sections.find(s => s.id === 'cash');
+      const cashTotal = cashSec ? cashSec.rows.reduce((s, r) => s + (Number(r.amount) || 0), 0) : 0;
+      const runway = totalOut > 0 ? cashTotal / totalOut : 0;
+      document.getElementById('lsDsrCaption').textContent = `貸款佔收入 ${dsrPct.toFixed(1)}% · 現金備用金可撐 ${runway.toFixed(1)} 個月`;
+
+      const light = evaluateStressLight(remRate, dsrPct, remaining);
+      const pill = document.getElementById('lsLightPill');
+      pill.className = `ls-light-pill ${light.cls}`;
+      document.getElementById('lsLightText').textContent = light.text;
+      document.getElementById('lsStressReason').textContent = `判定：${light.reason}`;
+    }
+
+    const lsFieldKeys = [
+      ['lsMonthlyIncome', 'lsRangeMainLoan', 'monthlyIncome'],
+      ['lsMainLoan', 'lsRangeMainLoan', 'mainLoan'],
+      ['lsSmallLoan1', 'lsRangeSmallLoan1', 'smallLoan1'],
+      ['lsSmallLoan2', 'lsRangeSmallLoan2', 'smallLoan2'],
+      ['lsNewLoan', 'lsRangeNewLoan', 'newLoan'],
+      ['lsHousing', 'lsRangeHousing', 'housing'],
+      ['lsLiving', 'lsRangeLiving', 'living']
+    ];
+    lsFieldKeys.forEach(([numId, rngId, key]) => {
+      const numEl = document.getElementById(numId);
+      const rngEl = document.getElementById(rngId);
+      const handler = (e) => {
+        ensureLoanStressState();
+        state.loanStress[key] = parseFloat(e.target.value) || 0;
+        saveState();
+        updateLoanStressTracker(false);
+      };
+      if (numEl) numEl.addEventListener('input', handler);
+      if (rngEl) rngEl.addEventListener('input', handler);
+    });
+
+    ['ddCurrentPrice', 'ddPeakPrice', 'ddShares'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', (e) => {
+          ensureDrawdownState();
+          const key = id === 'ddCurrentPrice' ? 'currentPrice' : (id === 'ddPeakPrice' ? 'peakPrice' : 'shares');
+          state.dd0050[key] = parseFloat(e.target.value) || 0;
+          saveState();
+          updateDrawdownTracker(false);
+        });
+      }
+    });
+
+    applyTheme(localStorage.getItem('asset_tracker_theme') || 'light');
+    render();
+    if (state.activeZone) switchZone(state.activeZone);
+    syncFromGoogleSheet(false);
+  </script>
+</body>
+</html>
